@@ -1,0 +1,56 @@
+diff --git a/android/app/src/main/java/com/voidstrap/android/FlagPresets.java b/android/app/src/main/java/com/voidstrap/android/FlagPresets.java
+--- a/android/app/src/main/java/com/voidstrap/android/FlagPresets.java
++++ b/android/app/src/main/java/com/voidstrap/android/FlagPresets.java
+@@ -6,6 +6,7 @@
+ import android.view.ViewGroup;
+ import android.widget.EditText;
+ import android.widget.LinearLayout;
++import android.widget.SeekBar;
+ import android.widget.TextView;
+@@ -182,7 +183,6 @@
+         View meshSlider = slider(MESH_MIN, MESH_MAX, (int) Math.max(MESH_MIN, Math.min(MESH_MAX, num(LOD[0], MESH_MAX))), v -> {
+             for (int i = 0; i < LOD.length; i++) put(LOD[i], (long) Math.max(0, Math.min(3, v - i)));
+-            commit.run();
+         });
+@@ -199,7 +199,6 @@
+         boolean frmOn = values().containsKey(FRM);
+         View frmSlider = slider(FRM_MIN, FRM_MAX, (int) Math.max(FRM_MIN, Math.min(FRM_MAX, num(FRM, FRM_MAX))), v -> {
+             put(FRM, (long) v);
+-            commit.run();
+         });
+@@ -292,16 +291,29 @@
+         TextView high = new TextView(a);
+         high.setTextAppearance(R.style.TextAppearance_Voidstrap_Tertiary);
+         high.setText(R.string.presets_high);
+-        Slider s = new Slider(a);
+-        s.setValueFrom(min);
+-        s.setValueTo(max);
+-        s.setStepSize(1);
+-        s.setTickVisibilityMode(com.google.android.material.slider.TickVisibilityMode.TICK_VISIBILITY_HIDDEN);
+-        s.setValue(value);
+-        s.addOnChangeListener((slider, v, fromUser) -> {
+-            if (fromUser) change.on((int) v);
++        SeekBar s = new SeekBar(a);
++        s.setMax(Math.max(1, max - min));
++        s.setProgress(Math.max(0, Math.min(max - min, value - min)));
++        s.setMinimumWidth(Ui.dp(a, 190));
++        s.setMinHeight(Ui.dp(a, 48));
++        s.setContentDescription(a.getString(R.string.presets_mesh));
++        s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
++            @Override
++            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
++                if (fromUser) change.on(min + progress);
++            }
++
++            @Override
++            public void onStartTrackingTouch(SeekBar seekBar) {
++            }
++
++            @Override
++            public void onStopTrackingTouch(SeekBar seekBar) {
++                commit.run();
++            }
+         });
+         box.addView(low);
+         box.addView(s, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+*** End Patch
