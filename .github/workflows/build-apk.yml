@@ -1,27 +1,58 @@
 name: Build Voidstrap Mobile APK
+
 on:
   push:
     branches: ["bootstrapper-mobile"]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  build-apk:
+  android:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Setup Java 21
+      - name: Checkout Voidstrap Mobile branch and upstream source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
-      - name: Setup Gradle 9.9.3
-        uses: gradle/actions/setup-gradle@v4
+          java-version: "17"
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
         with:
-          gradle-version: "9.9.3"
-      - name: Build Voidstrap Mobile debug APK
-        run: gradle :app:assembleDebug --no-daemon
-      - name: Upload Voidstrap Mobile APK
+          packages: "platforms;android-37 build-tools;37.0.0 ndk;29.0.14206865"
+
+      - name: Set up Rust Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Use Gradle 9.9.3
+        working-directory: voidstrap/android
+        run: |
+          sed -i 's/gradle-9\.9\.1-bin\.zip/gradle-9.9.3-bin.zip/' gradle/wrapper/gradle-wrapper.properties
+          chmod +x gradlew
+          ./gradlew --version
+
+      - name: Build Play and Direct APKs
+        working-directory: voidstrap/android
+        run: ./gradlew assemble --no-daemon --console=plain
+
+      - name: Run release lint
+        working-directory: voidstrap/android
+        run: ./gradlew lintPlayRelease lintDirectRelease --no-daemon --console=plain
+
+      - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Voidstrap-Mobile-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Voidstrap-Mobile-APKs
+          path: |
+            voidstrap/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+          retention-days: 30

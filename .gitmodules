@@ -1,0 +1,3 @@
+[submodule "voidstrap"]
+  path = voidstrap
+  url = https://github.com/KloBraticc/Voidstrap.git
