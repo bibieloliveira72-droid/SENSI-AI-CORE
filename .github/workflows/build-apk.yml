@@ -58,7 +58,7 @@ jobs:
                   s.setMax(Math.max(1, max - min));
                   s.setProgress(Math.max(0, Math.min(max - min, value - min)));
                   s.setMinimumWidth(Ui.dp(a, 190));
-                  s.setMinHeight(Ui.dp(a, 48));
+                  s.setMinimumHeight(Ui.dp(a, 48));
                   s.setContentDescription(a.getString(R.string.presets_mesh));
                   s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                       @Override
