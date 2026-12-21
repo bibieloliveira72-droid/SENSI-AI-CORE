@@ -152,3 +152,63 @@ test("Comparação calcula diferenças exatas por mira", () => {
   const genRow = cmp.rows.find((r) => r.scope === "General");
   assert.equal(genRow.diff, b.values.General - a.values.General);
 });
+
+test("Assets Web do APK permanecem idênticos ao frontend", () => {
+  for (const file of ["index.html", "styles.css", "sensi-engine.js", "app.js"]) {
+    const frontend = fs.readFileSync(path.join(FRONTEND_DIR, file), "utf8");
+    const android = fs.readFileSync(path.join(ANDROID_WEB_DIR, file), "utf8");
+    assert.equal(android, frontend, `Asset Android desatualizado: ${file}`);
+  }
+});
+
+test("Persistência filtra registros inválidos e trata falhas do LocalStorage", () => {
+  const source = fs.readFileSync(path.join(FRONTEND_DIR, "app.js"), "utf8");
+  const start = source.indexOf("  function isValidStoredEntry(entry) {");
+  const end = source.indexOf("  function showToast(message) {", start);
+  assert.ok(start >= 0 && end > start, "Funções de persistência não encontradas");
+
+  const fragment = source.slice(start, end);
+  const store = new Map();
+  let shouldFailRead = false;
+  let shouldFailWrite = false;
+  const context = {
+    SCOPE_LABELS: [
+      { key: "General" }, { key: "Red Dot" }, { key: "2x" },
+      { key: "4x" }, { key: "AWM" }, { key: "Olhadinha" },
+    ],
+    localStorage: {
+      getItem(key) {
+        if (shouldFailRead) throw new Error("storage blocked");
+        return store.has(key) ? store.get(key) : null;
+      },
+      setItem(key, value) {
+        if (shouldFailWrite) throw new Error("quota exceeded");
+        store.set(key, value);
+      },
+    },
+  };
+
+  vm.runInNewContext(
+    `${fragment}\nglobalThis.__storageApi = { readStorageArray, writeStorageArray };`,
+    context
+  );
+
+  const valid = {
+    id: "prof_1",
+    name: "Samsung Teste",
+    createdAt: 1000,
+    config: { marca: "Samsung", modelo: "Teste", ram: 8, hz: 120, dpi: 600, fireButtonSize: 52 },
+    values: { General: 150, "Red Dot": 145, "2x": 130, "4x": 120, AWM: 80, Olhadinha: 135 },
+  };
+  store.set("profiles", JSON.stringify([valid, null, { id: "broken" }]));
+  const loaded = context.__storageApi.readStorageArray("profiles");
+  assert.equal(loaded.length, 1);
+  assert.equal(loaded[0].id, "prof_1");
+
+  shouldFailWrite = true;
+  assert.equal(context.__storageApi.writeStorageArray("profiles", [valid]), false);
+
+  shouldFailWrite = false;
+  shouldFailRead = true;
+  assert.equal(context.__storageApi.readStorageArray("profiles").length, 0);
+});
