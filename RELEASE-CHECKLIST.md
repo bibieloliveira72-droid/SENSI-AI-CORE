@@ -12,6 +12,14 @@
 - [x] Aplicativo WebView bloqueia carregamentos de rede e usa os assets locais.
 - [x] README e identificação da versão 1.0.0 presentes.
 
+## Compatibilidade de instalação
+
+- O Application ID oficial do módulo Android é `com.sensiai.freefire`.
+- O namespace Kotlin permanece `com.example` intencionalmente: ele define o pacote das classes-fonte e não precisa ser igual ao Application ID.
+- O `FileProvider` usa `${applicationId}.fileprovider`, portanto sua autoridade acompanha automaticamente o ID oficial.
+- **Migração de instalações antigas:** APKs instalados anteriormente com `com.aistudio.mockcraft.kvwqnz` serão tratados pelo Android como outro aplicativo. Esta mudança não atualiza esse pacote antigo nem transfere seus dados locais automaticamente. Faça backup/exportação dos perfis antes de instalar a versão com o ID oficial e valide instalação limpa/atualização em aparelho de teste.
+- Para atualizar instalações já distribuídas com `com.sensiai.freefire`, mantenha também a mesma chave de assinatura e incremente o `versionCode` em cada nova versão distribuída.
+
 ## Antes de publicar o APK
 - [ ] Executar o workflow **Build SENSI.AI APK** no GitHub Actions.
 - [ ] Instalar o APK gerado em um Android real.
