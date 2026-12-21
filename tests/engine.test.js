@@ -221,10 +221,10 @@ test("Application ID oficial está alinhado entre Gradle, documentação e manif
   const checklist = fs.readFileSync(path.resolve(__dirname, "../RELEASE-CHECKLIST.md"), "utf8");
 
   for (const [name, source] of [["root Gradle", rootGradle], ["app Gradle", appGradle]]) {
-    assert.match(source, /applicationId\\s*=\\s*"com\\.sensiai\\.freefire"/, `${name} precisa usar o Application ID oficial`);
+    assert.ok(source.includes('applicationId = "com.sensiai.freefire"'), `${name} precisa usar o Application ID oficial`);
   }
-  assert.match(appGradle, /namespace\\s*=\\s*"com\\.example"/, "Namespace Kotlin deve permanecer estável");
-  assert.match(manifest, /android:authorities="\\$\\{applicationId\\}\\.fileprovider"/, "FileProvider deve derivar a autoridade do Application ID");
-  assert.match(readme, /Application ID Android: `com\\.sensiai\\.freefire`/, "README precisa documentar o ID oficial");
-  assert.match(checklist, /com\\.sensiai\\.freefire/, "Checklist precisa documentar o ID oficial");
+  assert.ok(appGradle.includes('namespace = "com.example"'), "Namespace Kotlin deve permanecer estável");
+  assert.ok(manifest.includes('android:authorities="${applicationId}.fileprovider"'), "FileProvider deve derivar a autoridade do Application ID");
+  assert.ok(readme.includes('Application ID Android: `com.sensiai.freefire`'), "README precisa documentar o ID oficial");
+  assert.ok(checklist.includes("com.sensiai.freefire"), "Checklist precisa documentar o ID oficial");
 });
