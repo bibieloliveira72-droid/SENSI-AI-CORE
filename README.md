@@ -96,7 +96,7 @@ Plataforma: Android
 
 - Nome do aplicativo: SENSI.AI
 - Versão: 1.0.0
-- Application ID Android: `com.aistudio.mockcraft.kvwqnz`
+- Application ID Android: `com.sensiai.freefire`
 - Motor: algoritmo local determinístico em JavaScript
 - Conexão com serviços externos: não necessária para gerar e calibrar configurações
 
