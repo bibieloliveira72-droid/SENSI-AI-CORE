@@ -212,3 +212,19 @@ test("Persistência filtra registros inválidos e trata falhas do LocalStorage",
   shouldFailRead = true;
   assert.equal(context.__storageApi.readStorageArray("profiles").length, 0);
 });
+
+test("Application ID oficial está alinhado entre Gradle, documentação e manifesto", () => {
+  const rootGradle = fs.readFileSync(path.resolve(__dirname, "../build.gradle.kts"), "utf8");
+  const appGradle = fs.readFileSync(path.resolve(__dirname, "../app/build.gradle.kts"), "utf8");
+  const manifest = fs.readFileSync(path.resolve(__dirname, "../app/src/main/AndroidManifest.xml"), "utf8");
+  const readme = fs.readFileSync(path.resolve(__dirname, "../README.md"), "utf8");
+  const checklist = fs.readFileSync(path.resolve(__dirname, "../RELEASE-CHECKLIST.md"), "utf8");
+
+  for (const [name, source] of [["root Gradle", rootGradle], ["app Gradle", appGradle]]) {
+    assert.match(source, /applicationId\\s*=\\s*"com\\.sensiai\\.freefire"/, `${name} precisa usar o Application ID oficial`);
+  }
+  assert.match(appGradle, /namespace\\s*=\\s*"com\\.example"/, "Namespace Kotlin deve permanecer estável");
+  assert.match(manifest, /android:authorities="\\$\\{applicationId\\}\\.fileprovider"/, "FileProvider deve derivar a autoridade do Application ID");
+  assert.match(readme, /Application ID Android: `com\\.sensiai\\.freefire`/, "README precisa documentar o ID oficial");
+  assert.match(checklist, /com\\.sensiai\\.freefire/, "Checklist precisa documentar o ID oficial");
+});
