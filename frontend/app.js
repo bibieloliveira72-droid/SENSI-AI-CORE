@@ -80,19 +80,51 @@
     return `${prefix}_${Date.now()}_${idCounter}`;
   }
 
+  function isValidStoredEntry(entry) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return false;
+
+    const config = entry.config;
+    const values = entry.values;
+    if (
+      typeof entry.id !== "string" ||
+      typeof entry.name !== "string" ||
+      !Number.isFinite(Number(entry.createdAt)) ||
+      !config ||
+      typeof config.marca !== "string" ||
+      typeof config.modelo !== "string" ||
+      !["ram", "hz", "dpi", "fireButtonSize"].every((key) =>
+        Number.isFinite(Number(config[key]))
+      ) ||
+      !values ||
+      typeof values !== "object"
+    ) {
+      return false;
+    }
+
+    return SCOPE_LABELS.every(({ key }) => {
+      const value = values[key];
+      return Number.isFinite(value) && value >= 0 && value <= 200;
+    });
+  }
+
   function readStorageArray(key) {
     try {
       const raw = localStorage.getItem(key);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
+      return Array.isArray(parsed) ? parsed.filter(isValidStoredEntry) : [];
     } catch (_err) {
       return [];
     }
   }
 
   function writeStorageArray(key, arr) {
-    localStorage.setItem(key, JSON.stringify(arr));
+    try {
+      localStorage.setItem(key, JSON.stringify(arr));
+      return true;
+    } catch (_err) {
+      return false;
+    }
   }
 
   function showToast(message) {
@@ -395,7 +427,7 @@
     if (history.length > MAX_HISTORY) {
       history.length = MAX_HISTORY;
     }
-    writeStorageArray(STORAGE_HISTORY, history);
+    return writeStorageArray(STORAGE_HISTORY, history);
   }
 
   function handleGenerateSubmit(event) {
@@ -430,9 +462,12 @@
     els.calibrationFeedbackBox.classList.add("hidden");
     els.calibrationFeedbackBox.textContent = "";
 
-    recordHistoryEntry(activeState);
+    const historyStored = recordHistoryEntry(activeState);
     renderActiveResults();
     els.resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (!historyStored) {
+      showToast("Sensibilidade gerada, mas o histórico não pôde ser salvo neste aparelho.");
+    }
   }
 
   function handleSingleAdjust(scopeKey, delta) {
@@ -486,8 +521,11 @@
     }
 
     els.calibrationFeedbackBox.classList.remove("hidden");
-    recordHistoryEntry(activeState);
+    const historyStored = recordHistoryEntry(activeState);
     renderActiveResults();
+    if (!historyStored) {
+      showToast("Calibração aplicada, mas o histórico não pôde ser salvo neste aparelho.");
+    }
   }
 
   function handleResetBase() {
@@ -514,7 +552,10 @@
       profileLabel: activeState.profileLabel,
       values: { ...activeState.values },
     });
-    writeStorageArray(STORAGE_SAVED, saved);
+    if (!writeStorageArray(STORAGE_SAVED, saved)) {
+      showToast("Não foi possível salvar: armazenamento indisponível ou cheio.");
+      return;
+    }
     els.saveProfileNameInput.value = "";
     showToast(`Perfil "${name}" salvo no aparelho!`);
   }
@@ -631,7 +672,10 @@
       deleteBtn.textContent = "Excluir";
       deleteBtn.addEventListener("click", () => {
         const next = readStorageArray(STORAGE_SAVED).filter((x) => x.id !== item.id);
-        writeStorageArray(STORAGE_SAVED, next);
+        if (!writeStorageArray(STORAGE_SAVED, next)) {
+          showToast("Não foi possível excluir: armazenamento indisponível.");
+          return;
+        }
         renderSavedAndHistory();
         showToast("Perfil removido.");
       });
@@ -845,7 +889,10 @@
     });
 
     els.clearHistoryBtn.addEventListener("click", () => {
-      writeStorageArray(STORAGE_HISTORY, []);
+      if (!writeStorageArray(STORAGE_HISTORY, [])) {
+        showToast("Não foi possível limpar o histórico: armazenamento indisponível.");
+        return;
+      }
       renderSavedAndHistory();
       showToast("Histórico limpo.");
     });
