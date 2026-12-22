@@ -1,6 +1,6 @@
 # SENSI.AI
 
-Gerador inteligente de sensibilidade para Free Fire com Gemini Cloud.
+Gerador inteligente de sensibilidade para Free Fire com Gemini 4 Hydrogen Cloud.
 
 O SENSI.AI combina a interface e o motor-base da versão 3.1.5 com uma camada de inteligência artificial online. O Gemini analisa as informações do aparelho, o perfil escolhido e os valores-base para sugerir uma configuração personalizada.
 
@@ -8,7 +8,7 @@ O SENSI.AI combina a interface e o motor-base da versão 3.1.5 com uma camada de
 
 - Geração assistida por Gemini para General, Red Dot, 2x, 4x, AWM e Olhadinha.
 - Perfis Capa, Precisão, Equilibrado e Agressivo.
-- Personalização por marca e modelo de smartphone.
+- Detecção automática no APK Android de fabricante, modelo, RAM total, taxa máxima de atualização, DPI do sistema e chipset quando o Android disponibiliza essa informação.\n- Personalização manual dos dados do smartphone quando necessário.
 - Consideração de RAM, processador, DPI, taxa de atualização e tamanho do botão de tiro.
 - Calibração interativa e ajustes individuais.
 - Salvamento local de perfis, histórico e comparação.
@@ -33,7 +33,7 @@ Perfis e histórico continuam salvos localmente no aparelho. A chave `GEMINI_API
 
 1. Crie um serviço web usando o blueprint `render.yaml` deste repositório.
 2. No painel do serviço, configure a variável secreta `GEMINI_API_KEY`.
-3. Mantenha `GEMINI_MODEL` como `gemini-3.8-flash` ou escolha um modelo disponível na sua conta.
+3. O padrão é `GEMINI_MODEL=gemini-4-hydrogen` com `GEMINI_THINKING_LEVEL=HIGH`. O nível pode ser `LOW`, `MEDIUM`, `HIGH` ou `XHIGH`.
 4. Aguarde o serviço responder em `/health` com `ok: true` e `aiConfigured: true`.
 5. Copie o endereço HTTPS público do serviço.
 6. No app Android, informe esse endereço em **Endereço da API**, toque em **Salvar endereço** e depois em **Testar conexão**.
