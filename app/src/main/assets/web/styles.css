@@ -909,3 +909,12 @@ body {
 .ai-connect-card{margin-bottom:16px}
 .ai-connect-card .input-control{min-height:48px}
 @media(max-width:380px){.form-card{padding:14px}.form-card .chip-mini{min-width:58px;padding-inline:9px}.form-card .profile-card{padding:12px}}
+
+.generator-api-card{margin:8px 0 18px;padding:16px;border:1px solid rgba(255,42,54,.38);border-radius:18px;background:linear-gradient(145deg,rgba(48,12,19,.72),rgba(13,13,18,.98))}
+.generator-api-card .ai-connect-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.generator-api-card .ai-connect-heading h2{margin:2px 0 6px;font-size:1rem;color:#fff}
+.generator-api-card .ai-connect-heading p:not(.ai-eyebrow){margin:0 0 12px;color:var(--text-secondary);font-size:.82rem;line-height:1.5}
+.generator-api-card>label{display:block;margin:8px 0;color:#dedee5;font-size:.84rem;font-weight:700}
+.generator-api-card .input-control{width:100%;min-height:50px;border-radius:13px;background:#09090d}
+.generator-api-card .ai-connect-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.generator-api-card .ai-connection-status{margin:10px 0 0;font-size:.8rem;line-height:1.45}
