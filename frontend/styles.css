@@ -813,3 +813,65 @@ body {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+
+/* SENSI.AI Cloud connection */
+.ai-connect-card {
+  margin-bottom: 14px;
+  border: 1px solid var(--border-red);
+  background: linear-gradient(145deg, rgba(229, 9, 20, 0.09), var(--bg-card) 58%);
+}
+.ai-connect-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.ai-connect-heading h2 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+.ai-connect-heading p:not(.ai-eyebrow) {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+.ai-eyebrow {
+  margin: 0 0 5px;
+  color: #ff777f;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+.ai-status-dot {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--warn-amber);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+}
+.ai-connect-card label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.ai-connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+}
+.ai-connection-status {
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+.ai-connection-status[data-state="ok"] { color: #86efac; }
+.ai-connection-status[data-state="error"] { color: #fca5a5; }
