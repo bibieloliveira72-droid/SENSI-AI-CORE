@@ -918,3 +918,25 @@ body {
 .generator-api-card .input-control{width:100%;min-height:50px;border-radius:13px;background:#09090d}
 .generator-api-card .ai-connect-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
 .generator-api-card .ai-connection-status{margin:10px 0 0;font-size:.8rem;line-height:1.45}
+
+
+/* SENSI.AI V3.7 · Build 579 */
+:root{--v37-accent:#ff2638;--v37-line:rgba(255,255,255,.085)}
+.topbar{align-items:center;padding:16px 17px;border-bottom:1px solid var(--v37-line)}
+.brand-title{letter-spacing:.075em;font-weight:950}
+.brand-sub{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#a5a5b2}
+.offline-pill{border:1px solid rgba(255,38,56,.28);background:rgba(255,38,56,.09);padding:8px 10px;border-radius:999px;font-size:.67rem;letter-spacing:.07em}
+.tab-bar{gap:7px;padding:10px 12px;scrollbar-width:none}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab-btn{border:1px solid var(--v37-line);border-radius:12px;padding:10px 13px;font-weight:750;white-space:nowrap}
+.tab-btn.active{border-color:rgba(255,38,56,.58);background:linear-gradient(135deg,rgba(255,38,56,.2),rgba(145,0,16,.12));box-shadow:0 5px 20px rgba(255,20,40,.1)}
+.main-content{padding-top:14px}
+.card{border-color:var(--v37-line);box-shadow:0 14px 38px rgba(0,0,0,.22)}
+.generator-heading{padding:8px 0 18px}
+.generator-heading h2{font-size:clamp(1.15rem,4vw,1.45rem);letter-spacing:.055em}
+.generator-heading .ai-eyebrow{color:#ff5965;font-weight:850;letter-spacing:.16em}
+.generator-api-card{margin:18px 0 14px}
+.generator-api-card .ai-connect-heading h2{font-size:1rem}
+#tab-ai-hub .card{border-radius:20px}
+.hub-response{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}
+@media(max-width:420px){.tab-btn{font-size:.76rem;padding:9px 11px}.topbar{padding:13px 12px}.offline-pill{font-size:.6rem}}
