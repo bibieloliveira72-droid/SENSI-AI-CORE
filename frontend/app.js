@@ -389,7 +389,7 @@
     els.processadorDetalheInput.value = config.processadorDetalhe || "";
     selectChipValue(els.ramChips, els.ramInput, config.ram || 8);
     selectChipValue(els.hzChips, els.hzInput, config.hz || 120);
-    els.dpiInput.value = String(config.dpi || 600);
+    els.dpiInput.value = String(config.dpi || 300);
     syncDpiPresetHighlight();
     syncFireButtonUi(config.fireButtonSize || 52);
     syncProfileCardSelection(config.profile || "capa");
@@ -591,7 +591,7 @@
 
     const baseUrl = getAiApiBaseUrl();
     if (!baseUrl) {
-      showError("Configure o endereço do servidor SENSI.AI Cloud para usar a inteligência artificial.");
+      showError("Configure e salve o endereço da API na aba AI Hub para usar a inteligência artificial.");
       return;
     }
 
