@@ -1,4 +1,4 @@
-# SENSI.AI
+# SENSI.AI V3.7 — Build 579
 
 Gerador inteligente de sensibilidade para Free Fire com Gemini 4 Hydrogen Cloud.
 
@@ -82,3 +82,13 @@ Canal oficial no Telegram: https://t.me/+ICpY9A07EmxhNWI5
 ## AI Hub e módulos BOOST
 
 A interface inclui áreas independentes para Boost Geral, Boost Avançado e AI Hub. O AI Hub oferece geração de sensibilidade e assistente geral via `POST /api/ai`. Provedores suportados no backend: Gemini, Groq, OpenRouter, Mistral, Cerebras e Hugging Face. Configure as chaves como variáveis de ambiente no servidor; nunca coloque chaves no APK. Os módulos BOOST ainda precisam das implementações Android/Shizuku correspondentes para executar ações reais; a interface identifica os recursos pendentes.
+
+
+## V3.7 — Build 579
+
+- Interface principal reorganizada e identidade visual atualizada.
+- Removidas as áreas Boost Geral e Boost Avançado.
+- Configuração do endereço da API posicionada no Gerador de Sensibilidade.
+- Assistente IA mantido em uma área própria, com suporte aos provedores configurados no backend.
+- Histórico, perfis salvos, comparação, calibração e detecção automática do dispositivo preservados.
+- Android: `versionName 3.7`, `versionCode 579`.
