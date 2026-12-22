@@ -875,3 +875,12 @@ body {
 }
 .ai-connection-status[data-state="ok"] { color: #86efac; }
 .ai-connection-status[data-state="error"] { color: #fca5a5; }
+
+
+/* Automatic Android device detection */
+.device-detect-panel { display: grid; gap: 8px; margin: 0 0 16px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: rgba(255,255,255,0.025); }
+.device-detect-panel .btn-secondary { width: 100%; }
+.device-detect-status { margin: 0; color: var(--text-secondary); font-size: 0.76rem; line-height: 1.45; }
+.device-detect-status[data-state="ok"] { color: #86efac; }
+.device-detect-status[data-state="error"] { color: #fca5a5; }
+.device-detect-panel button:disabled { opacity: 0.65; cursor: wait; }
