@@ -1,1 +1,6 @@
 /build
+/node_modules
+/backend/node_modules
+.env
+.env.*
+!backend/.env.example
