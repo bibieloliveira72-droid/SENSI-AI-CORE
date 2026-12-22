@@ -28,6 +28,8 @@
     aiSaveEndpointBtn: document.getElementById("aiSaveEndpointBtn"),
     aiTestConnectionBtn: document.getElementById("aiTestConnectionBtn"),
     aiConnectionStatus: document.getElementById("aiConnectionStatus"),
+    detectDeviceBtn: document.getElementById("detectDeviceBtn"),
+    deviceDetectStatus: document.getElementById("deviceDetectStatus"),
     marcaSelect: document.getElementById("marcaSelect"),
     customBrandField: document.getElementById("customBrandField"),
     customMarcaInput: document.getElementById("customMarcaInput"),
@@ -252,6 +254,97 @@
       .forEach((card) => {
         card.classList.toggle("active", card.dataset.profile === profileId);
       });
+  }
+
+
+  function nearestOption(value, options, fallback) {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n <= 0) return fallback;
+    return options.reduce((best, current) => Math.abs(current - n) < Math.abs(best - n) ? current : best, options[0]);
+  }
+
+  function mapManufacturer(manufacturer) {
+    const value = String(manufacturer || "").toLowerCase();
+    if (value.includes("samsung")) return "Samsung";
+    if (value.includes("xiaomi") || value.includes("redmi") || value.includes("poco")) return "Xiaomi";
+    if (value.includes("motorola") || value.includes("moto")) return "Motorola";
+    if (value.includes("asus") || value.includes("redmagic") || value.includes("nubia")) return "ASUS ROG";
+    if (value.includes("realme")) return "Realme";
+    if (value.includes("infinix")) return "Infinix";
+    if (value.includes("oneplus")) return "OnePlus";
+    return "Outra";
+  }
+
+  function inferProcessorCategory(chipset) {
+    const value = String(chipset || "").toLowerCase();
+    if (/snapdragon\\s*8|sm8[0-9]{2}|dimensity\\s*9[0-9]{3}|exynos\\s*22|tensor\\s*g[3-9]/i.test(value)) return "flagship";
+    if (/snapdragon\\s*7|sm7[0-9]{2}|dimensity\\s*8[0-9]{3}|exynos\\s*1[0-9]{3}/i.test(value)) return "intermediario_plus";
+    if (/helio\\s*g9[0-9]|mt6789|snapdragon\\s*6|sm6[0-9]{2}|dimensity\\s*6[0-9]{3}/i.test(value)) return "intermediario";
+    if (value) return "entrada";
+    return null;
+  }
+
+  function applyDetectedDeviceInfo(info) {
+    const brand = mapManufacturer(info.manufacturer);
+    const brandOptions = Array.from(els.marcaSelect.options).map((option) => option.value);
+    if (brandOptions.includes(brand)) {
+      els.marcaSelect.value = brand;
+      els.customBrandField.classList.add("hidden");
+    } else {
+      els.marcaSelect.value = "Outra";
+      els.customBrandField.classList.remove("hidden");
+      els.customMarcaInput.value = info.manufacturer || "Android";
+    }
+
+    const model = String(info.model || info.device || "").trim();
+    if (model) els.modeloInput.value = model;
+    const chipset = String(info.chipset || "").trim();
+    if (chipset) els.processadorDetalheInput.value = chipset;
+    const processorCategory = inferProcessorCategory(chipset);
+    if (processorCategory) els.processadorSelect.value = processorCategory;
+
+    if (Number(info.ramGb) > 0) {
+      const ram = nearestOption(info.ramGb, [2, 3, 4, 6, 8, 12, 16], 8);
+      selectChipValue(els.ramChips, els.ramInput, ram);
+    }
+    if (Number(info.refreshRateHz) > 0) {
+      const hz = nearestOption(info.refreshRateHz, [60, 90, 120, 144, 165], 60);
+      selectChipValue(els.hzChips, els.hzInput, hz);
+    }
+    if (Number(info.densityDpi) >= 200 && Number(info.densityDpi) <= 1600) {
+      els.dpiInput.value = String(Math.round(Number(info.densityDpi)));
+      syncDpiPresetHighlight();
+    }
+
+    const details = [
+      model || "modelo não identificado",
+      Number(info.ramGb) > 0 ? Number(info.ramGb).toFixed(1) + " GB RAM" : null,
+      Number(info.refreshRateHz) > 0 ? Math.round(info.refreshRateHz) + " Hz máx." : null,
+      Number(info.densityDpi) > 0 ? info.densityDpi + " DPI do sistema" : null,
+    ].filter(Boolean).join(" • ");
+    els.deviceDetectStatus.textContent = "Detectado: " + details + ". Confira os dados antes de gerar.";
+    els.deviceDetectStatus.dataset.state = "ok";
+    showToast("Dados do dispositivo preenchidos.");
+  }
+
+  function detectAndroidDevice() {
+    if (!window.AndroidDeviceBridge || typeof window.AndroidDeviceBridge.getDeviceInfo !== "function") {
+      els.deviceDetectStatus.textContent = "A detecção automática completa está disponível no APK Android. No navegador, preencha os dados manualmente.";
+      els.deviceDetectStatus.dataset.state = "error";
+      return;
+    }
+    els.detectDeviceBtn.disabled = true;
+    els.detectDeviceBtn.textContent = "LENDO HARDWARE...";
+    try {
+      const info = JSON.parse(window.AndroidDeviceBridge.getDeviceInfo());
+      applyDetectedDeviceInfo(info);
+    } catch (_error) {
+      els.deviceDetectStatus.textContent = "Não foi possível ler todas as informações do aparelho. Você pode preencher os campos manualmente.";
+      els.deviceDetectStatus.dataset.state = "error";
+    } finally {
+      els.detectDeviceBtn.disabled = false;
+      els.detectDeviceBtn.textContent = "DETECTAR MEU DISPOSITIVO";
+    }
   }
 
   function collectFormInput() {
@@ -945,6 +1038,9 @@
     if (window.location.protocol === "https:" || window.location.protocol === "http:") {
       setAiConnectionStatus("Servidor web detectado. Teste a conexão para confirmar a IA.", "ok");
     }
+    els.detectDeviceBtn.addEventListener("click", detectAndroidDevice);
+    detectAndroidDevice();
+
     els.aiSaveEndpointBtn.addEventListener("click", saveAiEndpoint);
     els.aiTestConnectionBtn.addEventListener("click", testAiConnection);
     els.form.addEventListener("submit", handleGenerateSubmit);
