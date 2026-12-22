@@ -152,3 +152,28 @@ test("Comparação calcula diferenças exatas por mira", () => {
   const genRow = cmp.rows.find((r) => r.scope === "General");
   assert.equal(genRow.diff, b.values.General - a.values.General);
 });
+
+
+test("APK exposes native Android hardware detection and frontend consumes it", () => {
+  const activity = fs.readFileSync(path.resolve(__dirname, "../app/src/main/java/com/example/MainActivity.kt"), "utf8");
+  const manifest = fs.readFileSync(path.resolve(__dirname, "../app/src/main/AndroidManifest.xml"), "utf8");
+  const appJs = fs.readFileSync(path.join(FRONTEND_DIR, "app.js"), "utf8");
+  const html = fs.readFileSync(path.join(FRONTEND_DIR, "index.html"), "utf8");
+  assert.match(activity, /AndroidDeviceInfoBridge/);
+  assert.match(activity, /Build\\.MANUFACTURER/);
+  assert.match(activity, /memoryInfo\\.totalMem/);
+  assert.match(activity, /supportedModes/);
+  assert.match(activity, /densityDpi/);
+  assert.match(activity, /AndroidDeviceBridge/);
+  assert.match(appJs, /getDeviceInfo/);
+  assert.match(appJs, /detectAndroidDevice/);
+  assert.match(html, /detectDeviceBtn/);
+  assert.match(manifest, /android.permission.INTERNET/);
+});
+
+test("Backend defaults to Gemini 4 Hydrogen and configurable HIGH thinking", () => {
+  const server = fs.readFileSync(path.resolve(__dirname, "../backend/server.js"), "utf8");
+  assert.match(server, /gemini-4-hydrogen/);
+  assert.match(server, /GEMINI_THINKING_LEVEL/);
+  assert.match(server, /thinkingLevel: THINKING_LEVEL/);
+});
