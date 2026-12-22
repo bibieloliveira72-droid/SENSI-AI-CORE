@@ -15,7 +15,7 @@ const frontendPath = path.resolve(__dirname, "../frontend");
 
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(cors({ origin: true, methods: ["GET", "POST"], allowedHeaders: ["Content-Type"] }));
+app.use(cors({ origin: "*", methods: ["GET", "POST"], allowedHeaders: ["Content-Type"] }));
 app.use(express.json({ limit: "16kb" }));
 
 const generationLimiter = rateLimit({
@@ -101,7 +101,7 @@ app.post("/api/sensi", generationLimiter, async (req, res) => {
 });
 
 app.use(express.static(frontendPath));
-app.get("*", (_req, res) => res.sendFile(path.join(frontendPath, "index.html")));
+app.get(/.*/, (_req, res) => res.sendFile(path.join(frontendPath, "index.html")));
 
 app.listen(PORT, () => {
   console.log(`SENSI.AI API running on port ${PORT}`);
