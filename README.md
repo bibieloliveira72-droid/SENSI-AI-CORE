@@ -77,3 +77,8 @@ Não altere o Application ID sem uma decisão explícita, pois isso muda a ident
 O SENSI.AI não modifica arquivos do Free Fire, não oferece mira automática e não garante headshots. As configurações são recomendações para testar e ajustar no próprio jogo. A IA não mede diretamente o toque nem acessa dados internos do Free Fire.
 
 Canal oficial no Telegram: https://t.me/+ICpY9A07EmxhNWI5
+
+
+## AI Hub e módulos BOOST
+
+A interface inclui áreas independentes para Boost Geral, Boost Avançado e AI Hub. O AI Hub oferece geração de sensibilidade e assistente geral via `POST /api/ai`. Provedores suportados no backend: Gemini, Groq, OpenRouter, Mistral, Cerebras e Hugging Face. Configure as chaves como variáveis de ambiente no servidor; nunca coloque chaves no APK. Os módulos BOOST ainda precisam das implementações Android/Shizuku correspondentes para executar ações reais; a interface identifica os recursos pendentes.
