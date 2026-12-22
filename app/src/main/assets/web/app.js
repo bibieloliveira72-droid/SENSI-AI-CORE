@@ -21,8 +21,6 @@
       generator: document.getElementById("tab-generator"),
       saved: document.getElementById("tab-saved"),
       compare: document.getElementById("tab-compare"),
-      "boost-general": document.getElementById("tab-boost-general"),
-      "boost-advanced": document.getElementById("tab-boost-advanced"),
       "ai-hub": document.getElementById("tab-ai-hub"),
     },
 
