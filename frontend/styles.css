@@ -886,3 +886,26 @@ body {
 .device-detect-panel button:disabled { opacity: 0.65; cursor: wait; }
 
 .tab-bar{display:flex;overflow-x:auto;scrollbar-width:none}.tab-bar::-webkit-scrollbar{display:none}.tab-btn{flex:0 0 auto;white-space:nowrap}.hub-muted{color:var(--text-secondary);font-size:.88rem}.hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hub-tile{padding:14px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--bg-elevated)}.hub-tile strong{display:block}.hub-tile p{font-size:.8rem;color:var(--text-secondary);margin:7px 0}.hub-tile small{font-size:.7rem;color:var(--warn-amber)}.hub-notice{margin-top:14px;padding:12px;border-radius:var(--radius-md);background:rgba(245,158,11,.07);color:var(--text-secondary);font-size:.8rem}.hub-mode-row{display:flex;gap:8px;margin:16px 0}.hub-mode{flex:1;padding:10px;border-radius:999px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-secondary);font-weight:700}.hub-mode.active{background:rgba(229,9,20,.18);border-color:var(--red-bright);color:#fff}.hub-response{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;padding:14px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--bg-input);font-size:.82rem}@media(max-width:420px){.hub-grid{grid-template-columns:1fr}}
+
+
+/* Gerador de sensibilidade — interface compacta inspirada na referência */
+.generator-heading{padding:4px 0 16px;border-bottom:1px solid var(--border-subtle);margin-bottom:16px}
+.generator-heading h2{margin:0;color:#fff;font-size:1.12rem;font-weight:950;letter-spacing:.045em}
+.generator-heading>p:last-child{margin:6px 0 0;color:var(--text-secondary);font-size:.82rem}
+.form-card{border-color:rgba(255,42,54,.22);background:linear-gradient(180deg,rgba(17,17,23,.98),rgba(9,9,13,.99))}
+.form-card .section-head h2{font-size:.88rem;letter-spacing:.025em}
+.form-card .field{margin-bottom:18px}
+.form-card .field-label,.form-card .field label{font-size:.9rem;color:#c4c4ce}
+.form-card .input-control{min-height:54px;border-radius:16px;background:#09090d;font-size:1.05rem}
+.form-card .chip-mini{min-width:64px;min-height:48px;border-radius:15px;font-size:.9rem}
+.form-card .range-slider{height:42px;accent-color:var(--red-bright)}
+.form-card .fire-badge{padding:5px 12px;font-size:.84rem;color:#ffb1b5;background:rgba(229,9,20,.2)}
+.form-card .profile-grid{gap:12px}
+.form-card .profile-card{min-height:90px;padding:15px;border-radius:17px}
+.form-card .profile-card strong{font-size:1rem}
+.form-card .profile-card span{font-size:.82rem;line-height:1.35}
+.form-card .btn-primary{min-height:64px;margin-top:10px;border-radius:17px;font-size:1.04rem;box-shadow:0 12px 30px rgba(229,9,20,.28)}
+.device-detect-panel{border-color:rgba(255,255,255,.07);background:rgba(255,255,255,.018)}
+.ai-connect-card{margin-bottom:16px}
+.ai-connect-card .input-control{min-height:48px}
+@media(max-width:380px){.form-card{padding:14px}.form-card .chip-mini{min-width:58px;padding-inline:9px}.form-card .profile-card{padding:12px}}
