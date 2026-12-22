@@ -3,6 +3,7 @@
 
   const STORAGE_SAVED = "sensi_ai_saved_profiles_v2";
   const STORAGE_HISTORY = "sensi_ai_history_v2";
+  const STORAGE_AI_API_URL = "sensi_ai_api_url_v1";
   const MAX_HISTORY = 25;
 
   const SCOPE_LABELS = [
@@ -23,6 +24,10 @@
     },
 
     form: document.getElementById("sensiForm"),
+    aiApiUrlInput: document.getElementById("aiApiUrlInput"),
+    aiSaveEndpointBtn: document.getElementById("aiSaveEndpointBtn"),
+    aiTestConnectionBtn: document.getElementById("aiTestConnectionBtn"),
+    aiConnectionStatus: document.getElementById("aiConnectionStatus"),
     marcaSelect: document.getElementById("marcaSelect"),
     customBrandField: document.getElementById("customBrandField"),
     customMarcaInput: document.getElementById("customMarcaInput"),
@@ -398,7 +403,76 @@
     writeStorageArray(STORAGE_HISTORY, history);
   }
 
-  function handleGenerateSubmit(event) {
+  function getAiApiBaseUrl() {
+    try {
+      const saved = localStorage.getItem(STORAGE_AI_API_URL);
+      if (saved && saved.trim()) return saved.trim().replace(/\/+$/, "");
+    } catch (_err) {
+      // The hosted web version can still use its same-origin API.
+    }
+    if (window.location.protocol === "https:" || window.location.protocol === "http:") {
+      return window.location.origin;
+    }
+    return "";
+  }
+
+  function setAiConnectionStatus(message, state = "") {
+    els.aiConnectionStatus.textContent = message;
+    if (state) els.aiConnectionStatus.dataset.state = state;
+    else delete els.aiConnectionStatus.dataset.state;
+  }
+
+  function normalizeAiApiUrl(value) {
+    const parsed = new URL(String(value || "").trim());
+    const localHost = ["localhost", "127.0.0.1"].includes(parsed.hostname);
+    if (parsed.protocol !== "https:" && !(localHost && parsed.protocol === "http:")) {
+      throw new Error("Use um endereço HTTPS para conectar à IA.");
+    }
+    return parsed.origin;
+  }
+
+  async function saveAiEndpoint() {
+    try {
+      const value = els.aiApiUrlInput.value.trim();
+      if (!value) {
+        localStorage.removeItem(STORAGE_AI_API_URL);
+        setAiConnectionStatus("Endereço removido. A versão web tentará usar o próprio servidor.");
+        showToast("Endereço da API removido.");
+        return;
+      }
+      const normalized = normalizeAiApiUrl(value);
+      localStorage.setItem(STORAGE_AI_API_URL, normalized);
+      els.aiApiUrlInput.value = normalized;
+      setAiConnectionStatus("Endereço salvo. Teste a conexão antes de gerar.", "ok");
+      showToast("Endereço da IA salvo.");
+    } catch (error) {
+      setAiConnectionStatus(error.message || "Endereço inválido.", "error");
+    }
+  }
+
+  async function testAiConnection() {
+    const baseUrl = getAiApiBaseUrl();
+    if (!baseUrl) {
+      setAiConnectionStatus("Informe e salve o endereço HTTPS do servidor.", "error");
+      return;
+    }
+    els.aiTestConnectionBtn.disabled = true;
+    els.aiTestConnectionBtn.textContent = "TESTANDO...";
+    try {
+      const response = await fetch(`${baseUrl}/health`, { method: "GET" });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || "Servidor indisponível.");
+      if (!data.aiConfigured) throw new Error("Servidor encontrado, mas a chave Gemini ainda não foi configurada.");
+      setAiConnectionStatus(`Conectado • modelo ${data.model || "Gemini"}`, "ok");
+    } catch (error) {
+      setAiConnectionStatus(error.message || "Não foi possível conectar ao servidor.", "error");
+    } finally {
+      els.aiTestConnectionBtn.disabled = false;
+      els.aiTestConnectionBtn.textContent = "TESTAR CONEXÃO";
+    }
+  }
+
+  async function handleGenerateSubmit(event) {
     event.preventDefault();
     clearError();
 
@@ -416,23 +490,64 @@
       return;
     }
 
-    const generated = window.SensiEngine.generateSensitivity(raw);
-    activeState = {
-      config: generated.config,
-      profileLabel: generated.profileLabel,
-      values: { ...generated.values },
-      baseValues: { ...generated.values },
-      notes: generated.notes,
-      disclaimer: generated.disclaimer,
-      calibrationSteps: 0,
-    };
+    const baseUrl = getAiApiBaseUrl();
+    if (!baseUrl) {
+      showError("Configure o endereço do servidor SENSI.AI Cloud para usar a inteligência artificial.");
+      return;
+    }
 
-    els.calibrationFeedbackBox.classList.add("hidden");
-    els.calibrationFeedbackBox.textContent = "";
+    const button = document.getElementById("generateBtn");
+    const originalLabel = button.textContent;
+    button.disabled = true;
+    button.textContent = "IA ANALISANDO...";
+    setAiConnectionStatus("Analisando aparelho e preferências com Gemini...");
+    try {
+      const baseline = window.SensiEngine.generateSensitivity(raw);
+      const response = await fetch(`${baseUrl}/api/sensi`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ config: raw, baseline: baseline.values }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "O servidor não conseguiu gerar a configuração.");
+      if (!data.values || typeof data.analysis !== "string") {
+        throw new Error("A resposta da IA veio em um formato inválido.");
+      }
 
-    recordHistoryEntry(activeState);
-    renderActiveResults();
-    els.resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const keys = ["General", "Red Dot", "2x", "4x", "AWM", "Olhadinha"];
+      const values = {};
+      for (const key of keys) {
+        const value = Number(data.values[key]);
+        if (!Number.isInteger(value) || value < 0 || value > 200) {
+          throw new Error("A IA retornou um valor de sensibilidade inválido.");
+        }
+        values[key] = value;
+      }
+
+      activeState = {
+        config: baseline.config,
+        profileLabel: baseline.profileLabel,
+        values,
+        baseValues: { ...values },
+        notes: [data.analysis, ...(Array.isArray(data.notes) ? data.notes : [])],
+        disclaimer: "Configuração sugerida pela IA Gemini com base nos dados informados. Teste no modo treinamento e ajuste conforme sua experiência; não há garantia de headshots.",
+        calibrationSteps: 0,
+        aiModel: data.model || "Gemini",
+      };
+
+      els.calibrationFeedbackBox.classList.add("hidden");
+      els.calibrationFeedbackBox.textContent = "";
+      recordHistoryEntry(activeState);
+      renderActiveResults();
+      setAiConnectionStatus(`IA conectada • resultado gerado por ${activeState.aiModel}`, "ok");
+      els.resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (error) {
+      showError(error.message || "Falha ao consultar a inteligência artificial.");
+      setAiConnectionStatus("Falha na geração online. Verifique a conexão e tente novamente.", "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = originalLabel;
+    }
   }
 
   function handleSingleAdjust(scopeKey, delta) {
@@ -825,6 +940,13 @@
       syncProfileCardSelection(card.dataset.profile);
     });
 
+    const savedApiUrl = getAiApiBaseUrl();
+    if (savedApiUrl) els.aiApiUrlInput.value = savedApiUrl;
+    if (window.location.protocol === "https:" || window.location.protocol === "http:") {
+      setAiConnectionStatus("Servidor web detectado. Teste a conexão para confirmar a IA.", "ok");
+    }
+    els.aiSaveEndpointBtn.addEventListener("click", saveAiEndpoint);
+    els.aiTestConnectionBtn.addEventListener("click", testAiConnection);
     els.form.addEventListener("submit", handleGenerateSubmit);
 
     els.calibrationButtons.addEventListener("click", (event) => {
