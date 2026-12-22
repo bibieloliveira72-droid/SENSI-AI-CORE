@@ -18,8 +18,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run SENSI.AI offline engine tests
-        run: node --test tests/engine.test.js
+      - name: Run SENSI.AI engine and AI API validation tests
+        run: node --test tests/engine.test.js backend/validation.test.js
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
