@@ -9,7 +9,10 @@ import { validateGenerationRequest, validateAiResult } from "./validation.js";
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
+const THINKING_LEVEL = String(process.env.GEMINI_THINKING_LEVEL || "HIGH").toUpperCase();
+const ALLOWED_THINKING_LEVELS = new Set(["LOW", "MEDIUM", "HIGH", "XHIGH"]);
+if (!ALLOWED_THINKING_LEVELS.has(THINKING_LEVEL)) throw new Error("GEMINI_THINKING_LEVEL must be LOW, MEDIUM, HIGH or XHIGH");
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const frontendPath = path.resolve(__dirname, "../frontend");
 
@@ -33,6 +36,7 @@ app.get("/health", (_req, res) => {
     service: "SENSI.AI",
     aiConfigured: Boolean(process.env.GEMINI_API_KEY),
     model: MODEL,
+    thinkingLevel: THINKING_LEVEL,
   });
 });
 
@@ -69,6 +73,7 @@ app.post("/api/sensi", generationLimiter, async (req, res) => {
       model: MODEL,
       contents: prompt,
       config: {
+        thinkingConfig: { thinkingLevel: THINKING_LEVEL },
         responseMimeType: "application/json",
         responseJsonSchema: {
           type: Type.OBJECT,
