@@ -46,6 +46,10 @@
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="compare">
         Comparar
       </button>
+
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="boost-general">Boost Geral</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="boost-advanced">Boost Avançado</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ai-hub">AI Hub</button>
     </nav>
 
     <main class="main-content">
@@ -373,6 +377,33 @@
           <div id="compareResultBox" class="compare-result"></div>
         </div>
       </section>
+
+      <section id="tab-boost-general" class="tab-panel hidden" role="tabpanel"><div class="card">
+        <div class="section-head"><h2>BOOST · Otimização geral</h2><span class="badge">SISTEMA</span></div>
+        <p class="hub-muted">Central de manutenção e ajustes reversíveis.</p><div class="hub-grid">
+        <article class="hub-tile"><strong>Modo foco em jogos</strong><p>Organize notificações e distrações.</p><small>Integração nativa pendente</small></article>
+        <article class="hub-tile"><strong>Gerenciamento de memória</strong><p>Informações de memória e apps em segundo plano.</p><small>Integração nativa pendente</small></article>
+        <article class="hub-tile"><strong>Animações do sistema</strong><p>Ajustes reversíveis das escalas de animação.</p><small>Integração nativa pendente</small></article>
+        <article class="hub-tile"><strong>Manutenção</strong><p>Atalhos seguros para manutenção do dispositivo.</p><small>Integração nativa pendente</small></article></div>
+        <p class="hub-notice">Os controles serão ativados quando a integração Android estiver pronta.</p></div></section>
+      <section id="tab-boost-advanced" class="tab-panel hidden" role="tabpanel"><div class="card">
+        <div class="section-head"><h2>BOOST · Otimização avançada</h2><span class="badge">SHIZUKU</span></div>
+        <p class="hub-muted">Área separada para os módulos avançados do Benimaru.</p><div class="hub-grid">
+        <article class="hub-tile"><strong>Taxa de atualização</strong><p>Modos de tela suportados.</p><small>Aguardando integração nativa</small></article>
+        <article class="hub-tile"><strong>Resolução e densidade</strong><p>Ajustes validados e reversíveis.</p><small>Aguardando integração nativa</small></article>
+        <article class="hub-tile"><strong>Monitor de hardware</strong><p>Dados disponíveis de CPU, RAM, bateria e tela.</p><small>Aguardando integração nativa</small></article>
+        <article class="hub-tile"><strong>Restaurar padrões</strong><p>Reverter ajustes feitos pelo aplicativo.</p><small>Aguardando integração nativa</small></article></div>
+        <p class="hub-notice">O ZIP Benimaru recebido contém documentação e imagens, não o módulo Kotlin executável.</p></div></section>
+      <section id="tab-ai-hub" class="tab-panel hidden" role="tabpanel"><div class="card">
+        <div class="section-head"><h2>AI HUB · Central de IAs</h2><span class="badge">MULTIPROVEDOR</span></div>
+        <p class="hub-muted">Gere sensibilidade ou use a IA para outras tarefas.</p>
+        <div class="field"><label for="hubProvider">Provedor</label><select id="hubProvider" class="input-control">
+        <option value="gemini">Google Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="mistral">Mistral</option><option value="cerebras">Cerebras</option><option value="huggingface">Hugging Face</option></select></div>
+        <div class="field"><label for="hubModel">Modelo (opcional)</label><input id="hubModel" class="input-control" maxlength="120" placeholder="Modelo padrão do provedor"></div>
+        <div class="hub-mode-row"><button type="button" class="hub-mode active" data-hub-mode="sensi">Gerar sensibilidade</button><button type="button" class="hub-mode" data-hub-mode="chat">Assistente geral</button></div>
+        <div id="hubSensiMode"><label for="hubSensiPrompt">Preferências adicionais</label><textarea id="hubSensiPrompt" class="input-control" rows="3" placeholder="O que deseja priorizar?"></textarea><button type="button" id="hubGenerateSensi" class="btn-primary">GERAR COM IA</button></div>
+        <div id="hubChatMode" class="hidden"><label for="hubChatPrompt">O que você quer fazer?</label><textarea id="hubChatPrompt" class="input-control" rows="4" placeholder="Perguntas, código, explicações, textos e ideias..."></textarea><button type="button" id="hubSendChat" class="btn-primary">ENVIAR PARA IA</button></div>
+        <pre id="hubResponse" class="hub-response" aria-live="polite">Configure as chaves dos provedores no servidor para começar.</pre></div></section>
     </main>
   </div>
 
