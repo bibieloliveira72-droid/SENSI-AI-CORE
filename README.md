@@ -1,6 +1,6 @@
 🔴 SENSI.AI
 
-Gerador Inteligente de Sensibilidade para Free Fire
+Gerador Inteligente de Sensibilidade para Free Fire com Gemini Cloud
 
 O SENSI.AI é um aplicativo desenvolvido para gerar configurações personalizadas de sensibilidade, considerando as características do smartphone e as preferências do jogador.
 
@@ -25,14 +25,14 @@ Entre no nosso canal para acompanhar novidades, atualizações e avisos do SENSI
 - Histórico de perfis.
 - Comparação de resultados.
 - Interface adaptada para dispositivos móveis.
-- Funcionamento offline.
+- Geração inteligente online com Gemini Cloud.\n- Calibração e perfis salvos localmente no aparelho.
 
 ⚙️ Tecnologias
 
 - HTML5
 - CSS3
 - JavaScript
-- Node.js (somente se necessário para componentes do projeto)
+- Node.js 22+ e API Gemini (@google/genai)
 - Android WebView
 - LocalStorage
 
@@ -44,7 +44,7 @@ A interface utiliza tecnologias web, facilitando sua adaptação para diferentes
 
 🧠 Sistema de geração
 
-O SENSI.AI utiliza um algoritmo próprio em JavaScript para calcular sugestões de sensibilidade.
+O SENSI.AI combina um motor-base determinístico em JavaScript com a IA Gemini na nuvem. O motor-base fornece uma referência e a IA analisa o aparelho, o perfil e as preferências para recomendar os valores finais.
 
 O algoritmo considera informações como:
 
@@ -88,18 +88,29 @@ SENSI.AI
 
 Sua configuração. Seu estilo. Sua precisão.
 
-Versão: 1.0.0
+Versão: 3.2.0 (em desenvolvimento)
 Categoria: Ferramentas de configuração para jogos
 Plataforma: Android
 
 ## Identificação da versão oficial
 
 - Nome do aplicativo: SENSI.AI
-- Versão: 1.0.0
+- Versão de referência: 3.1.5; próxima versão em desenvolvimento: 3.2.0
 - Application ID Android: `com.aistudio.mockcraft.kvwqnz`
-- Motor: algoritmo local determinístico em JavaScript
-- Conexão com serviços externos: não necessária para gerar e calibrar configurações
+- Motor: Gemini Cloud + motor-base determinístico em JavaScript
+- Conexão: necessária para gerar com IA; calibração, histórico e perfis salvos permanecem locais
 
 ## Observação sobre os resultados
 
-O motor produz pontos de partida com base nos dados informados. Ele não mede diretamente o toque, não acessa os dados internos do Free Fire e não aprende automaticamente com partidas. A calibração depende do retorno selecionado pelo jogador.
+A IA recebe os dados informados e a configuração-base do motor local. Ela não mede diretamente o toque, não acessa os dados internos do Free Fire e não aprende automaticamente com partidas. A calibração continua dependendo do retorno selecionado pelo jogador.
+
+
+## Configuração da IA Gemini
+
+1. Crie um serviço web usando o blueprint `render.yaml` deste repositório.
+2. No painel do serviço, configure a variável secreta `GEMINI_API_KEY`. Não coloque essa chave no código, no APK ou nesta conversa.
+3. Aguarde o serviço ficar saudável em `/health`.
+4. Copie o endereço HTTPS público do serviço.
+5. No SENSI.AI APK, informe esse endereço em **Endereço da API**, salve e toque em **Testar conexão**.
+
+O backend usa Node.js 22+, o pacote oficial `@google/genai` e o modelo configurável por `GEMINI_MODEL`. A API aplica validação de entrada e limite de solicitações. A geração online não funciona sem internet e sem a chave configurada no servidor.
