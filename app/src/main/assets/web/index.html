@@ -230,6 +230,24 @@
             <input type="hidden" id="profileInput" name="profile" value="capa" />
           </div>
 
+          <section class="card ai-connect-card generator-api-card" aria-labelledby="aiConnectTitle">
+            <div class="ai-connect-heading">
+              <div>
+                <p class="ai-eyebrow">CONEXÃO OBRIGATÓRIA</p>
+                <h2 id="aiConnectTitle">Endereço da API SENSI.AI</h2>
+                <p>Informe o endereço do servidor para liberar a geração online. Sem essa conexão, a IA não consegue gerar sua sensibilidade.</p>
+              </div>
+              <span class="ai-status-dot" aria-hidden="true"></span>
+            </div>
+            <label for="aiApiUrlInput">URL do servidor</label>
+            <input type="url" id="aiApiUrlInput" class="input-control" placeholder="https://seu-servidor.onrender.com" autocomplete="url" />
+            <div class="ai-connect-actions">
+              <button type="button" id="aiSaveEndpointBtn" class="btn-secondary">SALVAR ENDEREÇO</button>
+              <button type="button" id="aiTestConnectionBtn" class="btn-ghost-sm">TESTAR CONEXÃO</button>
+            </div>
+            <p id="aiConnectionStatus" class="ai-connection-status" role="status">Cole aqui a URL pública do backend e salve para gerar.</p>
+          </section>
+
           <div id="errorBox" class="alert-error hidden" role="alert"></div>
 
           <button type="submit" id="generateBtn" class="btn-primary">
