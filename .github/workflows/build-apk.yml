@@ -18,6 +18,12 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install Gemini backend dependencies
+        run: npm install --prefix backend
+
+      - name: Check Gemini backend SDK and server syntax
+        run: npm --prefix backend run check
+
       - name: Run SENSI.AI engine and AI API validation tests
         run: node --test tests/engine.test.js backend/validation.test.js
 
