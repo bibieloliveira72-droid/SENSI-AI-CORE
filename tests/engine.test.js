@@ -160,8 +160,8 @@ test("APK exposes native Android hardware detection and frontend consumes it", (
   const appJs = fs.readFileSync(path.join(FRONTEND_DIR, "app.js"), "utf8");
   const html = fs.readFileSync(path.join(FRONTEND_DIR, "index.html"), "utf8");
   assert.match(activity, /AndroidDeviceInfoBridge/);
-  assert.match(activity, /Build\\.MANUFACTURER/);
-  assert.match(activity, /memoryInfo\\.totalMem/);
+  assert.match(activity, /Build\.MANUFACTURER/);
+  assert.match(activity, /memoryInfo\.totalMem/);
   assert.match(activity, /supportedModes/);
   assert.match(activity, /densityDpi/);
   assert.match(activity, /AndroidDeviceBridge/);
