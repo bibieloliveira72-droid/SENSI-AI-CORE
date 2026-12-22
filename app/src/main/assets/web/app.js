@@ -3,6 +3,7 @@
 
   const STORAGE_SAVED = "sensi_ai_saved_profiles_v2";
   const STORAGE_HISTORY = "sensi_ai_history_v2";
+  const STORAGE_AI_API_URL = "sensi_ai_api_url_v1";
   const MAX_HISTORY = 25;
 
   const SCOPE_LABELS = [
@@ -20,9 +21,16 @@
       generator: document.getElementById("tab-generator"),
       saved: document.getElementById("tab-saved"),
       compare: document.getElementById("tab-compare"),
+      "ai-hub": document.getElementById("tab-ai-hub"),
     },
 
     form: document.getElementById("sensiForm"),
+    aiApiUrlInput: document.getElementById("aiApiUrlInput"),
+    aiSaveEndpointBtn: document.getElementById("aiSaveEndpointBtn"),
+    aiTestConnectionBtn: document.getElementById("aiTestConnectionBtn"),
+    aiConnectionStatus: document.getElementById("aiConnectionStatus"),
+    detectDeviceBtn: document.getElementById("detectDeviceBtn"),
+    deviceDetectStatus: document.getElementById("deviceDetectStatus"),
     marcaSelect: document.getElementById("marcaSelect"),
     customBrandField: document.getElementById("customBrandField"),
     customMarcaInput: document.getElementById("customMarcaInput"),
@@ -69,6 +77,9 @@
     compareResultBox: document.getElementById("compareResultBox"),
 
     toast: document.getElementById("toast"),
+    hubProvider: document.getElementById("hubProvider"), hubModel: document.getElementById("hubModel"),
+    hubSensiPrompt: document.getElementById("hubSensiPrompt"), hubChatPrompt: document.getElementById("hubChatPrompt"),
+    hubResponse: document.getElementById("hubResponse"), hubGenerateSensi: document.getElementById("hubGenerateSensi"), hubSendChat: document.getElementById("hubSendChat"),
   };
 
   let activeState = null;
@@ -249,6 +260,97 @@
       });
   }
 
+
+  function nearestOption(value, options, fallback) {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n <= 0) return fallback;
+    return options.reduce((best, current) => Math.abs(current - n) < Math.abs(best - n) ? current : best, options[0]);
+  }
+
+  function mapManufacturer(manufacturer) {
+    const value = String(manufacturer || "").toLowerCase();
+    if (value.includes("samsung")) return "Samsung";
+    if (value.includes("xiaomi") || value.includes("redmi") || value.includes("poco")) return "Xiaomi";
+    if (value.includes("motorola") || value.includes("moto")) return "Motorola";
+    if (value.includes("asus") || value.includes("redmagic") || value.includes("nubia")) return "ASUS ROG";
+    if (value.includes("realme")) return "Realme";
+    if (value.includes("infinix")) return "Infinix";
+    if (value.includes("oneplus")) return "OnePlus";
+    return "Outra";
+  }
+
+  function inferProcessorCategory(chipset) {
+    const value = String(chipset || "").toLowerCase();
+    if (/snapdragon\s*8|sm8[0-9]{2}|dimensity\s*9[0-9]{3}|exynos\s*22|tensor\s*g[3-9]/i.test(value)) return "flagship";
+    if (/snapdragon\s*7|sm7[0-9]{2}|dimensity\s*8[0-9]{3}|exynos\s*1[0-9]{3}/i.test(value)) return "intermediario_plus";
+    if (/helio\s*g9[0-9]|mt6789|snapdragon\s*6|sm6[0-9]{2}|dimensity\s*6[0-9]{3}/i.test(value)) return "intermediario";
+    if (value) return "entrada";
+    return null;
+  }
+
+  function applyDetectedDeviceInfo(info) {
+    const brand = mapManufacturer(info.manufacturer);
+    const brandOptions = Array.from(els.marcaSelect.options).map((option) => option.value);
+    if (brandOptions.includes(brand)) {
+      els.marcaSelect.value = brand;
+      els.customBrandField.classList.add("hidden");
+    } else {
+      els.marcaSelect.value = "Outra";
+      els.customBrandField.classList.remove("hidden");
+      els.customMarcaInput.value = info.manufacturer || "Android";
+    }
+
+    const model = String(info.model || info.device || "").trim();
+    if (model) els.modeloInput.value = model;
+    const chipset = String(info.chipset || "").trim();
+    if (chipset) els.processadorDetalheInput.value = chipset;
+    const processorCategory = inferProcessorCategory(chipset);
+    if (processorCategory) els.processadorSelect.value = processorCategory;
+
+    if (Number(info.ramGb) > 0) {
+      const ram = nearestOption(info.ramGb, [2, 3, 4, 6, 8, 12, 16], 8);
+      selectChipValue(els.ramChips, els.ramInput, ram);
+    }
+    if (Number(info.refreshRateHz) > 0) {
+      const hz = nearestOption(info.refreshRateHz, [60, 90, 120, 144, 165], 60);
+      selectChipValue(els.hzChips, els.hzInput, hz);
+    }
+    if (Number(info.densityDpi) >= 200 && Number(info.densityDpi) <= 1600) {
+      els.dpiInput.value = String(Math.round(Number(info.densityDpi)));
+      syncDpiPresetHighlight();
+    }
+
+    const details = [
+      model || "modelo não identificado",
+      Number(info.ramGb) > 0 ? Number(info.ramGb).toFixed(1) + " GB RAM" : null,
+      Number(info.refreshRateHz) > 0 ? Math.round(info.refreshRateHz) + " Hz máx." : null,
+      Number(info.densityDpi) > 0 ? info.densityDpi + " DPI do sistema" : null,
+    ].filter(Boolean).join(" • ");
+    els.deviceDetectStatus.textContent = "Detectado: " + details + ". Confira os dados antes de gerar.";
+    els.deviceDetectStatus.dataset.state = "ok";
+    showToast("Dados do dispositivo preenchidos.");
+  }
+
+  function detectAndroidDevice() {
+    if (!window.AndroidDeviceBridge || typeof window.AndroidDeviceBridge.getDeviceInfo !== "function") {
+      els.deviceDetectStatus.textContent = "A detecção automática completa está disponível no APK Android. No navegador, preencha os dados manualmente.";
+      els.deviceDetectStatus.dataset.state = "error";
+      return;
+    }
+    els.detectDeviceBtn.disabled = true;
+    els.detectDeviceBtn.textContent = "LENDO HARDWARE...";
+    try {
+      const info = JSON.parse(window.AndroidDeviceBridge.getDeviceInfo());
+      applyDetectedDeviceInfo(info);
+    } catch (_error) {
+      els.deviceDetectStatus.textContent = "Não foi possível ler todas as informações do aparelho. Você pode preencher os campos manualmente.";
+      els.deviceDetectStatus.dataset.state = "error";
+    } finally {
+      els.detectDeviceBtn.disabled = false;
+      els.detectDeviceBtn.textContent = "DETECTAR MEU DISPOSITIVO";
+    }
+  }
+
   function collectFormInput() {
     const selectedBrand = els.marcaSelect.value;
     const marca =
@@ -285,7 +387,7 @@
     els.processadorDetalheInput.value = config.processadorDetalhe || "";
     selectChipValue(els.ramChips, els.ramInput, config.ram || 8);
     selectChipValue(els.hzChips, els.hzInput, config.hz || 120);
-    els.dpiInput.value = String(config.dpi || 600);
+    els.dpiInput.value = String(config.dpi || 300);
     syncDpiPresetHighlight();
     syncFireButtonUi(config.fireButtonSize || 52);
     syncProfileCardSelection(config.profile || "capa");
@@ -398,7 +500,76 @@
     writeStorageArray(STORAGE_HISTORY, history);
   }
 
-  function handleGenerateSubmit(event) {
+  function getAiApiBaseUrl() {
+    try {
+      const saved = localStorage.getItem(STORAGE_AI_API_URL);
+      if (saved && saved.trim()) return saved.trim().replace(/\/+$/, "");
+    } catch (_err) {
+      // The hosted web version can still use its same-origin API.
+    }
+    if (window.location.protocol === "https:" || window.location.protocol === "http:") {
+      return window.location.origin;
+    }
+    return "";
+  }
+
+  function setAiConnectionStatus(message, state = "") {
+    els.aiConnectionStatus.textContent = message;
+    if (state) els.aiConnectionStatus.dataset.state = state;
+    else delete els.aiConnectionStatus.dataset.state;
+  }
+
+  function normalizeAiApiUrl(value) {
+    const parsed = new URL(String(value || "").trim());
+    const localHost = ["localhost", "127.0.0.1"].includes(parsed.hostname);
+    if (parsed.protocol !== "https:" && !(localHost && parsed.protocol === "http:")) {
+      throw new Error("Use um endereço HTTPS para conectar à IA.");
+    }
+    return parsed.origin;
+  }
+
+  async function saveAiEndpoint() {
+    try {
+      const value = els.aiApiUrlInput.value.trim();
+      if (!value) {
+        localStorage.removeItem(STORAGE_AI_API_URL);
+        setAiConnectionStatus("Endereço removido. A versão web tentará usar o próprio servidor.");
+        showToast("Endereço da API removido.");
+        return;
+      }
+      const normalized = normalizeAiApiUrl(value);
+      localStorage.setItem(STORAGE_AI_API_URL, normalized);
+      els.aiApiUrlInput.value = normalized;
+      setAiConnectionStatus("Endereço salvo. Teste a conexão antes de gerar.", "ok");
+      showToast("Endereço da IA salvo.");
+    } catch (error) {
+      setAiConnectionStatus(error.message || "Endereço inválido.", "error");
+    }
+  }
+
+  async function testAiConnection() {
+    const baseUrl = getAiApiBaseUrl();
+    if (!baseUrl) {
+      setAiConnectionStatus("Informe e salve o endereço HTTPS do servidor.", "error");
+      return;
+    }
+    els.aiTestConnectionBtn.disabled = true;
+    els.aiTestConnectionBtn.textContent = "TESTANDO...";
+    try {
+      const response = await fetch(`${baseUrl}/health`, { method: "GET" });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || "Servidor indisponível.");
+      if (!data.aiConfigured) throw new Error("Servidor encontrado, mas a chave Gemini ainda não foi configurada.");
+      setAiConnectionStatus(`Conectado • modelo ${data.model || "Gemini"}`, "ok");
+    } catch (error) {
+      setAiConnectionStatus(error.message || "Não foi possível conectar ao servidor.", "error");
+    } finally {
+      els.aiTestConnectionBtn.disabled = false;
+      els.aiTestConnectionBtn.textContent = "TESTAR CONEXÃO";
+    }
+  }
+
+  async function handleGenerateSubmit(event) {
     event.preventDefault();
     clearError();
 
@@ -416,23 +587,64 @@
       return;
     }
 
-    const generated = window.SensiEngine.generateSensitivity(raw);
-    activeState = {
-      config: generated.config,
-      profileLabel: generated.profileLabel,
-      values: { ...generated.values },
-      baseValues: { ...generated.values },
-      notes: generated.notes,
-      disclaimer: generated.disclaimer,
-      calibrationSteps: 0,
-    };
+    const baseUrl = getAiApiBaseUrl();
+    if (!baseUrl) {
+      showError("Configure e salve o endereço da API na aba AI Hub para usar a inteligência artificial.");
+      return;
+    }
 
-    els.calibrationFeedbackBox.classList.add("hidden");
-    els.calibrationFeedbackBox.textContent = "";
+    const button = document.getElementById("generateBtn");
+    const originalLabel = button.textContent;
+    button.disabled = true;
+    button.textContent = "IA ANALISANDO...";
+    setAiConnectionStatus("Analisando aparelho e preferências com Gemini...");
+    try {
+      const baseline = window.SensiEngine.generateSensitivity(raw);
+      const response = await fetch(`${baseUrl}/api/sensi`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ config: raw, baseline: baseline.values }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "O servidor não conseguiu gerar a configuração.");
+      if (!data.values || typeof data.analysis !== "string") {
+        throw new Error("A resposta da IA veio em um formato inválido.");
+      }
 
-    recordHistoryEntry(activeState);
-    renderActiveResults();
-    els.resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const keys = ["General", "Red Dot", "2x", "4x", "AWM", "Olhadinha"];
+      const values = {};
+      for (const key of keys) {
+        const value = Number(data.values[key]);
+        if (!Number.isInteger(value) || value < 0 || value > 200) {
+          throw new Error("A IA retornou um valor de sensibilidade inválido.");
+        }
+        values[key] = value;
+      }
+
+      activeState = {
+        config: baseline.config,
+        profileLabel: baseline.profileLabel,
+        values,
+        baseValues: { ...values },
+        notes: [data.analysis, ...(Array.isArray(data.notes) ? data.notes : [])],
+        disclaimer: "Configuração sugerida pela IA Gemini com base nos dados informados. Teste no modo treinamento e ajuste conforme sua experiência; não há garantia de headshots.",
+        calibrationSteps: 0,
+        aiModel: data.model || "Gemini",
+      };
+
+      els.calibrationFeedbackBox.classList.add("hidden");
+      els.calibrationFeedbackBox.textContent = "";
+      recordHistoryEntry(activeState);
+      renderActiveResults();
+      setAiConnectionStatus(`IA conectada • resultado gerado por ${activeState.aiModel}`, "ok");
+      els.resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (error) {
+      showError(error.message || "Falha ao consultar a inteligência artificial.");
+      setAiConnectionStatus("Falha na geração online. Verifique a conexão e tente novamente.", "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = originalLabel;
+    }
   }
 
   function handleSingleAdjust(scopeKey, delta) {
@@ -788,7 +1000,14 @@
     els.compareResultBox.appendChild(metaBox);
   }
 
+
+  const HUB_MODELS = {gemini:"gemini-4-hydrogen",groq:"llama-3.3-70b-versatile",openrouter:"openrouter/auto",mistral:"mistral-large-latest",cerebras:"llama-3.3-70b",huggingface:"meta-llama/Llama-3.3-70B-Instruct"};
+  function hubDevice(){return {brand:els.marcaSelect.value,model:els.modeloInput.value,chipset:els.processadorDetalheInput.value,processorCategory:els.processadorSelect.value,ramGb:Number(els.ramInput.value||0),refreshRateHz:Number(els.hzInput.value||0),systemDpi:Number(els.dpiInput.value||0),fireButtonSize:Number(els.fireButtonRange.value||0),profile:els.profileInput.value};}
+  async function hubRequest(task,prompt){const base=getAiApiBaseUrl();if(!base)throw new Error("Configure e salve o endereço da API na aba Gerador.");const response=await fetch(base+"/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:els.hubProvider.value,model:(els.hubModel.value||HUB_MODELS[els.hubProvider.value]||"").trim(),task,prompt,device:hubDevice()})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Falha ao consultar a IA.");return data;}
+  function setupAIHub(){els.hubProvider.addEventListener("change",()=>{els.hubModel.value=HUB_MODELS[els.hubProvider.value]||"";});document.querySelectorAll("[data-hub-mode]").forEach(b=>b.addEventListener("click",()=>{const chat=b.dataset.hubMode==="chat";document.querySelectorAll("[data-hub-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("hubSensiMode").classList.toggle("hidden",chat);document.getElementById("hubChatMode").classList.toggle("hidden",!chat);}));els.hubGenerateSensi.addEventListener("click",async()=>{els.hubResponse.textContent="Gerando...";els.hubGenerateSensi.disabled=true;try{const r=await hubRequest("sensitivity",els.hubSensiPrompt.value.trim());els.hubResponse.textContent=r.text||JSON.stringify(r,null,2);}catch(e){els.hubResponse.textContent=e.message;}finally{els.hubGenerateSensi.disabled=false;}});els.hubSendChat.addEventListener("click",async()=>{const p=els.hubChatPrompt.value.trim();if(!p){els.hubResponse.textContent="Digite uma solicitação.";return;}els.hubResponse.textContent="A IA está respondendo...";els.hubSendChat.disabled=true;try{const r=await hubRequest("chat",p);els.hubResponse.textContent=r.text||JSON.stringify(r,null,2);}catch(e){els.hubResponse.textContent=e.message;}finally{els.hubSendChat.disabled=false;}});}
+
   function init() {
+    setupAIHub();
     els.tabBtns.forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
@@ -825,6 +1044,16 @@
       syncProfileCardSelection(card.dataset.profile);
     });
 
+    const savedApiUrl = getAiApiBaseUrl();
+    if (savedApiUrl) els.aiApiUrlInput.value = savedApiUrl;
+    if (window.location.protocol === "https:" || window.location.protocol === "http:") {
+      setAiConnectionStatus("Servidor web detectado. Teste a conexão para confirmar a IA.", "ok");
+    }
+    els.detectDeviceBtn.addEventListener("click", detectAndroidDevice);
+    detectAndroidDevice();
+
+    els.aiSaveEndpointBtn.addEventListener("click", saveAiEndpoint);
+    els.aiTestConnectionBtn.addEventListener("click", testAiConnection);
     els.form.addEventListener("submit", handleGenerateSubmit);
 
     els.calibrationButtons.addEventListener("click", (event) => {

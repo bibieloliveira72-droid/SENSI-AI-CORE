@@ -17,23 +17,23 @@ function loadEngine() {
   return context.globalThis.SensiEngine;
 }
 
-test("Frontend e assets APK são 100% offline, sem fetch, sem XHR, sem URLs externas e sem Math.random", () => {
-  for (const dir of [FRONTEND_DIR, ANDROID_WEB_DIR]) {
-    const files = fs.readdirSync(dir);
-    assert.ok(files.includes("index.html"));
-    assert.ok(files.includes("styles.css"));
-    assert.ok(files.includes("sensi-engine.js"));
-    assert.ok(files.includes("app.js"));
-
-    for (const file of files) {
-      const content = fs.readFileSync(path.join(dir, file), "utf8");
-      assert.equal(/\bfetch\s*\(/.test(content), false, `fetch() proibido encontrado em ${file}`);
-      assert.equal(/XMLHttpRequest/.test(content), false, `XMLHttpRequest proibido em ${file}`);
-      assert.equal(/Math\.random/.test(content), false, `Math.random proibido em ${file}`);
-      assert.equal(/https?:\/\//i.test(content), false, `URL externa encontrada em ${file}`);
-      assert.equal(/GEMINI_API_KEY/i.test(content), false, `Referência a API key em ${file}`);
-    }
+test("Frontend e APK usam a mesma interface conectada à IA sem expor segredo", () => {
+  for (const file of ["index.html", "styles.css", "app.js", "sensi-engine.js"]) {
+    const frontend = fs.readFileSync(path.join(FRONTEND_DIR, file), "utf8");
+    const android = fs.readFileSync(path.join(ANDROID_WEB_DIR, file), "utf8");
+    assert.equal(android, frontend, `Asset Android desatualizado: ${file}`);
   }
+
+  const appJs = fs.readFileSync(path.join(FRONTEND_DIR, "app.js"), "utf8");
+  assert.match(appJs, /fetch\s*\(/, "A interface deve chamar a API online");
+  assert.match(appJs, /api\/sensi/, "A geração deve usar o endpoint SENSI.AI");
+  assert.equal(/GEMINI_API_KEY/i.test(appJs), false, "A chave Gemini nunca pode ficar no frontend");
+
+  const manifest = fs.readFileSync(path.resolve(__dirname, "../app/src/main/AndroidManifest.xml"), "utf8");
+  const activity = fs.readFileSync(path.resolve(__dirname, "../app/src/main/java/com/example/MainActivity.kt"), "utf8");
+  assert.match(manifest, /android.permission.INTERNET/);
+  assert.match(activity, /blockNetworkLoads = false/);
+  assert.match(fs.readFileSync(path.resolve(__dirname, "../app/build.gradle.kts"), "utf8"), /applicationId = "com.aistudio.mockcraft.kvwqnz"/);
 });
 
 test("Motor gera exatamente os mesmos valores para a mesma entrada (determinístico)", () => {
@@ -151,4 +151,29 @@ test("Comparação calcula diferenças exatas por mira", () => {
   assert.equal(cmp.rows.length, 6);
   const genRow = cmp.rows.find((r) => r.scope === "General");
   assert.equal(genRow.diff, b.values.General - a.values.General);
+});
+
+
+test("APK exposes native Android hardware detection and frontend consumes it", () => {
+  const activity = fs.readFileSync(path.resolve(__dirname, "../app/src/main/java/com/example/MainActivity.kt"), "utf8");
+  const manifest = fs.readFileSync(path.resolve(__dirname, "../app/src/main/AndroidManifest.xml"), "utf8");
+  const appJs = fs.readFileSync(path.join(FRONTEND_DIR, "app.js"), "utf8");
+  const html = fs.readFileSync(path.join(FRONTEND_DIR, "index.html"), "utf8");
+  assert.match(activity, /AndroidDeviceInfoBridge/);
+  assert.match(activity, /Build\.MANUFACTURER/);
+  assert.match(activity, /memoryInfo\.totalMem/);
+  assert.match(activity, /supportedModes/);
+  assert.match(activity, /densityDpi/);
+  assert.match(activity, /AndroidDeviceBridge/);
+  assert.match(appJs, /getDeviceInfo/);
+  assert.match(appJs, /detectAndroidDevice/);
+  assert.match(html, /detectDeviceBtn/);
+  assert.match(manifest, /android.permission.INTERNET/);
+});
+
+test("Backend defaults to Gemini 4 Hydrogen and configurable HIGH thinking", () => {
+  const server = fs.readFileSync(path.resolve(__dirname, "../backend/server.js"), "utf8");
+  assert.match(server, /gemini-4-hydrogen/);
+  assert.match(server, /GEMINI_THINKING_LEVEL/);
+  assert.match(server, /thinkingLevel: THINKING_LEVEL/);
 });

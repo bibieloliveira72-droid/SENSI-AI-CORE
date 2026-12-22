@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sensi-ai-core
+    runtime: node
+    plan: free
+    buildCommand: npm install --prefix backend
+    startCommand: npm --prefix backend start
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-4-hydrogen
+      - key: GEMINI_THINKING_LEVEL
+        value: HIGH

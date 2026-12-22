@@ -1,105 +1,94 @@
-🔴 SENSI.AI
+# SENSI.AI V3.7 — Build 579
 
-Gerador Inteligente de Sensibilidade para Free Fire
+Gerador inteligente de sensibilidade para Free Fire com Gemini 4 Hydrogen Cloud.
 
-O SENSI.AI é um aplicativo desenvolvido para gerar configurações personalizadas de sensibilidade, considerando as características do smartphone e as preferências do jogador.
+O SENSI.AI combina a interface e o motor-base da versão 3.1.5 com uma camada de inteligência artificial online. O Gemini analisa as informações do aparelho, o perfil escolhido e os valores-base para sugerir uma configuração personalizada.
 
-Seu objetivo é ajudar cada jogador a encontrar configurações adequadas ao seu estilo de jogo por meio de um algoritmo próprio de geração e calibração.
+## Funcionalidades
 
-📢 CANAL OFICIAL NO TELEGRAM
-
-Entre no nosso canal para acompanhar novidades, atualizações e avisos do SENSI.AI:
-
-👉 https://t.me/+ICpY9A07EmxhNWI5
-
-🎯 Funcionalidades
-
-- Geração personalizada de sensibilidade.
-- Configurações para General, Red Dot, 2x, 4x, AWM e Olhadinha.
+- Geração assistida por Gemini para General, Red Dot, 2x, 4x, AWM e Olhadinha.
 - Perfis Capa, Precisão, Equilibrado e Agressivo.
-- Personalização por modelo de smartphone.
-- Consideração de RAM, DPI e taxa de atualização.
-- Sistema de calibração.
-- Ajustes individuais de sensibilidade.
-- Salvamento de configurações.
-- Histórico de perfis.
-- Comparação de resultados.
-- Interface adaptada para dispositivos móveis.
-- Funcionamento offline.
+- Detecção automática no APK Android de fabricante, modelo, RAM total, taxa máxima de atualização, DPI do sistema e chipset quando o Android disponibiliza essa informação.\n- Personalização manual dos dados do smartphone quando necessário.
+- Consideração de RAM, processador, DPI, taxa de atualização e tamanho do botão de tiro.
+- Calibração interativa e ajustes individuais.
+- Salvamento local de perfis, histórico e comparação.
+- Interface móvel Android com WebView.
+- Backend protegido: a chave Gemini fica somente no servidor.
 
-⚙️ Tecnologias
+## Tecnologias
 
-- HTML5
-- CSS3
-- JavaScript
-- Node.js (somente se necessário para componentes do projeto)
-- Android WebView
-- LocalStorage
+- HTML, CSS e JavaScript.
+- Motor-base determinístico em JavaScript.
+- Node.js 22+, Express e pacote oficial `@google/genai`.
+- Gemini Cloud.
+- Android WebView e LocalStorage.
 
-📱 Compatibilidade
+## Privacidade e conexão
 
-O projeto foi planejado para funcionar em dispositivos Android e permitir empacotamento nos formatos APK.
+A geração por IA exige conexão com a internet. Para gerar uma configuração, o app envia ao servidor as informações inseridas sobre o aparelho e as preferências de jogo. O servidor encaminha esses dados ao Gemini para produzir a recomendação.
 
-A interface utiliza tecnologias web, facilitando sua adaptação para diferentes tamanhos de tela.
+Perfis e histórico continuam salvos localmente no aparelho. A chave `GEMINI_API_KEY` deve existir somente como segredo no serviço de backend; nunca a coloque no APK, no JavaScript do frontend ou em mensagens.
 
-🧠 Sistema de geração
+## Configurar o backend
 
-O SENSI.AI utiliza um algoritmo próprio em JavaScript para calcular sugestões de sensibilidade.
+1. Crie um serviço web usando o blueprint `render.yaml` deste repositório.
+2. No painel do serviço, configure a variável secreta `GEMINI_API_KEY`.
+3. O padrão é `GEMINI_MODEL=gemini-4-hydrogen` com `GEMINI_THINKING_LEVEL=HIGH`. O nível pode ser `LOW`, `MEDIUM`, `HIGH` ou `XHIGH`.
+4. Aguarde o serviço responder em `/health` com `ok: true` e `aiConfigured: true`.
+5. Copie o endereço HTTPS público do serviço.
+6. No app Android, informe esse endereço em **Endereço da API**, toque em **Salvar endereço** e depois em **Testar conexão**.
 
-O algoritmo considera informações como:
+O backend disponibiliza:
+- `GET /health`: verifica a disponibilidade e se a chave foi configurada.
+- `POST /api/sensi`: recebe os dados validados e solicita uma geração ao Gemini.
 
-- Fabricante e modelo do smartphone.
-- Memória RAM.
-- Taxa de atualização.
-- DPI informado pelo usuário.
-- Estilo de jogo.
-- Preferência de mira.
-- Resultados da calibração.
+A API valida os dados, limita o tamanho das solicitações e aplica limite de uso por IP. Se o servidor ou a internet estiverem indisponíveis, a geração por IA não será concluída.
 
-Os valores gerados são sugestões iniciais e podem ser ajustados individualmente.
+## Desenvolvimento e testes
 
-🔧 Como utilizar
+Backend local:
 
-1. Abra o SENSI.AI.
-2. Informe seu smartphone.
-3. Configure as características do dispositivo.
-4. Escolha seu estilo de jogo.
-5. Selecione sua preferência de mira.
-6. Toque em GERAR SENSIBILIDADE.
-7. Teste os valores no jogo.
-8. Utilize a calibração para ajustar os resultados.
-9. Salve seu perfil personalizado.
+```bash
+cd backend
+npm install
+cp .env.example .env
+# Configure GEMINI_API_KEY no arquivo .env local, sem versioná-lo.
+npm test
+npm start
+```
 
-🔒 Privacidade
+Testes do motor e da integração:
 
-A proposta da versão offline é realizar os cálculos diretamente no dispositivo, sem depender de pesquisas externas ou serviços de IA na nuvem.
+```bash
+node --test tests/engine.test.js backend/validation.test.js
+```
 
-Os perfis podem ser armazenados localmente no aparelho.
+## Identidade Android
 
-⚠️ Aviso
+- Nome: SENSI.AI
+- Release de referência: v3.1.5
+- Application ID preservado: `com.aistudio.mockcraft.kvwqnz`
+- Namespace Kotlin: `com.example`
 
-O SENSI.AI não modifica arquivos do Free Fire, não oferece mira automática e não garante headshots.
+Não altere o Application ID sem uma decisão explícita, pois isso muda a identidade do aplicativo no Android. A instalação como atualização também depende da mesma chave de assinatura do APK já instalado e de um `versionCode` maior.
 
-As configurações são recomendações personalizadas. Os resultados variam de acordo com o dispositivo, as configurações do jogo e a preferência individual.
+## Aviso
 
-🔴 Identidade
+O SENSI.AI não modifica arquivos do Free Fire, não oferece mira automática e não garante headshots. As configurações são recomendações para testar e ajustar no próprio jogo. A IA não mede diretamente o toque nem acessa dados internos do Free Fire.
 
-SENSI.AI
+Canal oficial no Telegram: https://t.me/+ICpY9A07EmxhNWI5
 
-Sua configuração. Seu estilo. Sua precisão.
 
-Versão: 1.0.0
-Categoria: Ferramentas de configuração para jogos
-Plataforma: Android
+## AI Hub e módulos BOOST
 
-## Identificação da versão oficial
+A interface inclui áreas independentes para Boost Geral, Boost Avançado e AI Hub. O AI Hub oferece geração de sensibilidade e assistente geral via `POST /api/ai`. Provedores suportados no backend: Gemini, Groq, OpenRouter, Mistral, Cerebras e Hugging Face. Configure as chaves como variáveis de ambiente no servidor; nunca coloque chaves no APK. Os módulos BOOST ainda precisam das implementações Android/Shizuku correspondentes para executar ações reais; a interface identifica os recursos pendentes.
 
-- Nome do aplicativo: SENSI.AI
-- Versão: 1.0.0
-- Application ID Android: `com.aistudio.mockcraft.kvwqnz`
-- Motor: algoritmo local determinístico em JavaScript
-- Conexão com serviços externos: não necessária para gerar e calibrar configurações
 
-## Observação sobre os resultados
+## V3.7 — Build 579
 
-O motor produz pontos de partida com base nos dados informados. Ele não mede diretamente o toque, não acessa os dados internos do Free Fire e não aprende automaticamente com partidas. A calibração depende do retorno selecionado pelo jogador.
+- Interface principal reorganizada e identidade visual atualizada.
+- Removidas as áreas Boost Geral e Boost Avançado.
+- Configuração do endereço da API posicionada no Gerador de Sensibilidade.
+- Assistente IA mantido em uma área própria, com suporte aos provedores configurados no backend.
+- Histórico, perfis salvos, comparação, calibração e detecção automática do dispositivo preservados.
+- Android: `versionName 3.7`, `versionCode 579`.

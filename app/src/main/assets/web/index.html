@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
   />
   <meta name="theme-color" content="#070709" />
-  <title>SENSI.AI — Motor de Sensibilidade Free Fire</title>
+  <title>SENSI.AI V3.7 — Build 579</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -26,13 +26,13 @@
         </div>
         <div>
           <h1 class="brand-title">SENSI<span>.AI</span></h1>
-          <p class="brand-sub">Motor Próprio • Free Fire</p>
+          <p class="brand-sub">V3.7 • BUILD 579 • FREE FIRE</p>
         </div>
       </div>
 
-      <div class="offline-pill" aria-label="Modo de execução offline local">
+      <div class="offline-pill" aria-label="Conexão com IA online">
         <span class="status-dot online" aria-hidden="true"></span>
-        <span>100% OFFLINE</span>
+        <span>V3.7 · IA ONLINE</span>
       </div>
     </header>
 
@@ -46,15 +46,22 @@
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="compare">
         Comparar
       </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ai-hub">Assistente IA</button>
     </nav>
 
     <main class="main-content">
       <!-- TAB 1: GERADOR + CALIBRAÇÃO -->
       <section id="tab-generator" class="tab-panel" role="tabpanel">
-        <form id="sensiForm" class="card form-card" novalidate>
+      <form id="sensiForm" class="card form-card" novalidate>
+          <div class="generator-heading"><p class="ai-eyebrow">SENSI.AI · FREE FIRE</p><h2>GERADOR DE SENSIBILIDADE</h2><p>Monte sua configuração com base no hardware e no seu estilo de jogo.</p></div>
           <div class="section-head">
             <h2>Hardware &amp; Botão de Tiro</h2>
-            <span class="badge">MOTOR LOCAL JS</span>
+            <span class="badge">GEMINI CLOUD + MOTOR BASE</span>
+          </div>
+
+          <div class="device-detect-panel">
+            <button type="button" id="detectDeviceBtn" class="btn-secondary">DETECTAR MEU DISPOSITIVO</button>
+            <p id="deviceDetectStatus" class="device-detect-status" role="status">O SENSI.AI pode preencher automaticamente os dados disponíveis do Android.</p>
           </div>
 
           <div class="field-grid">
@@ -160,7 +167,7 @@
               min="200"
               max="1600"
               step="1"
-              value="600"
+              value="300"
               inputmode="numeric"
               required
             />
@@ -220,6 +227,41 @@
             <input type="hidden" id="profileInput" name="profile" value="capa" />
           </div>
 
+          <section class="card ai-connect-card generator-api-card" aria-labelledby="aiConnectTitle">
+            <div class="ai-connect-heading">
+              <div>
+                <p class="ai-eyebrow">CONEXÃO OBRIGATÓRIA</p>
+                <h2 id="aiConnectTitle">Endereço da API SENSI.AI</h2>
+                <p>Informe o endereço do servidor para liberar a geração online. Sem essa conexão, a IA não consegue gerar sua sensibilidade.</p>
+              </div>
+              <span class="ai-status-dot" aria-hidden="true"></span>
+            </div>
+            <label for="aiApiUrlInput">URL do servidor</label>
+            <input type="url" id="aiApiUrlInput" class="input-control" placeholder="https://seu-servidor.onrender.com" autocomplete="url" />
+            <div class="ai-connect-actions">
+              <button type="button" id="aiSaveEndpointBtn" class="btn-secondary">SALVAR ENDEREÇO</button>
+              <button type="button" id="aiTestConnectionBtn" class="btn-ghost-sm">TESTAR CONEXÃO</button>
+            </div>
+            <p id="aiConnectionStatus" class="ai-connection-status" role="status">Cole aqui a URL pública do backend e salve para gerar.</p>
+          </section>
+
+<section class="card ai-connect-card" aria-labelledby="aiConnectTitle">
+        <div class="ai-connect-heading">
+          <div>
+            <p class="ai-eyebrow">SENSI.AI CLOUD</p>
+            <h2 id="aiConnectTitle">Inteligência Artificial</h2>
+            <p>Geração online com Gemini. A chave fica protegida no servidor.</p>
+          </div>
+          <span class="ai-status-dot" aria-hidden="true"></span>
+        </div>
+        <label for="aiApiUrlInput">Endereço da API</label>
+        <input type="url" id="aiApiUrlInput" class="input-control" placeholder="https://seu-servidor.onrender.com" autocomplete="url" />
+        <div class="ai-connect-actions">
+          <button type="button" id="aiSaveEndpointBtn" class="btn-secondary">SALVAR ENDEREÇO</button>
+          <button type="button" id="aiTestConnectionBtn" class="btn-ghost-sm">TESTAR CONEXÃO</button>
+        </div>
+        <p id="aiConnectionStatus" class="ai-connection-status" role="status">Configure o servidor para ativar a geração com IA.</p>
+      </section>
           <div id="errorBox" class="alert-error hidden" role="alert"></div>
 
           <button type="submit" id="generateBtn" class="btn-primary">
@@ -305,7 +347,7 @@
         </section>
 
         <section class="disclaimer-static" role="note" id="staticDisclaimer">
-          <strong>Importante:</strong> Todas as sensibilidades são sugestões iniciais calculadas localmente para testes e ajustes finos — não há garantia de mira automática ou capa automática.
+          <strong>Importante:</strong> Todas as sensibilidades são sugestões geradas com apoio da IA Gemini para testes e ajustes finos — não há garantia de mira automática ou capa automática.
         </section>
       </section>
 
@@ -350,6 +392,17 @@
           <div id="compareResultBox" class="compare-result"></div>
         </div>
       </section>
+
+      <section id="tab-ai-hub" class="tab-panel hidden" role="tabpanel"><div class="card">
+        <div class="section-head"><h2>AI HUB · Central de IAs</h2><span class="badge">MULTIPROVEDOR</span></div>
+        <p class="hub-muted">Gere sensibilidade ou use a IA para outras tarefas.</p>
+        <div class="field"><label for="hubProvider">Provedor</label><select id="hubProvider" class="input-control">
+        <option value="gemini">Google Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="mistral">Mistral</option><option value="cerebras">Cerebras</option><option value="huggingface">Hugging Face</option></select></div>
+        <div class="field"><label for="hubModel">Modelo (opcional)</label><input id="hubModel" class="input-control" maxlength="120" placeholder="Modelo padrão do provedor"></div>
+        <div class="hub-mode-row"><button type="button" class="hub-mode active" data-hub-mode="sensi">Gerar sensibilidade</button><button type="button" class="hub-mode" data-hub-mode="chat">Assistente geral</button></div>
+        <div id="hubSensiMode"><label for="hubSensiPrompt">Preferências adicionais</label><textarea id="hubSensiPrompt" class="input-control" rows="3" placeholder="O que deseja priorizar?"></textarea><button type="button" id="hubGenerateSensi" class="btn-primary">GERAR COM IA</button></div>
+        <div id="hubChatMode" class="hidden"><label for="hubChatPrompt">O que você quer fazer?</label><textarea id="hubChatPrompt" class="input-control" rows="4" placeholder="Perguntas, código, explicações, textos e ideias..."></textarea><button type="button" id="hubSendChat" class="btn-primary">ENVIAR PARA IA</button></div>
+        <pre id="hubResponse" class="hub-response" aria-live="polite">Configure as chaves dos provedores no servidor para começar.</pre></div></section>
     </main>
   </div>
 

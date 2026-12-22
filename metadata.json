@@ -1,6 +1,8 @@
 {
-  "name": "SENSI.AI",
-  "description": "Aplicativo offline de geração e calibração de sugestões de sensibilidade para Free Fire.",
+  "name": "SENSI.AI V3.7",
+  "description": "SENSI.AI V3.7 build 579: gerador de sensibilidade, calibração, perfis e assistente de IA online.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": [],
+  "versionName": "3.7",
+  "versionCode": 579
 }
