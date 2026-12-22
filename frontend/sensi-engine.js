@@ -316,7 +316,7 @@
       values,
       notes: insights,
       disclaimer:
-        "Sugestão inicial gerada localmente para testes no modo treinamento. O SENSI.AI não promete mira automática ou capa garantida — use a calibração interativa e ajustes de 1 em 1 ponto conforme sua pegada.",
+        "Sugestão inicial para testes no modo treinamento. O SENSI.AI não promete mira automática ou capa garantida — use a calibração interativa e ajustes de 1 em 1 ponto conforme sua pegada.",
     };
   }
 
