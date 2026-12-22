@@ -25,8 +25,8 @@ test("Frontend e APK usam a mesma interface conectada à IA sem expor segredo", 
   }
 
   const appJs = fs.readFileSync(path.join(FRONTEND_DIR, "app.js"), "utf8");
-  assert.match(appJs, /fetch\\s*\\(/, "A interface deve chamar a API online");
-  assert.match(appJs, /api\\/sensi/, "A geração deve usar o endpoint SENSI.AI");
+  assert.match(appJs, /fetch\s*\(/, "A interface deve chamar a API online");
+  assert.match(appJs, /api\/sensi/, "A geração deve usar o endpoint SENSI.AI");
   assert.equal(/GEMINI_API_KEY/i.test(appJs), false, "A chave Gemini nunca pode ficar no frontend");
 
   const manifest = fs.readFileSync(path.resolve(__dirname, "../app/src/main/AndroidManifest.xml"), "utf8");
