@@ -21,6 +21,9 @@
       generator: document.getElementById("tab-generator"),
       saved: document.getElementById("tab-saved"),
       compare: document.getElementById("tab-compare"),
+      "boost-general": document.getElementById("tab-boost-general"),
+      "boost-advanced": document.getElementById("tab-boost-advanced"),
+      "ai-hub": document.getElementById("tab-ai-hub"),
     },
 
     form: document.getElementById("sensiForm"),
@@ -76,6 +79,9 @@
     compareResultBox: document.getElementById("compareResultBox"),
 
     toast: document.getElementById("toast"),
+    hubProvider: document.getElementById("hubProvider"), hubModel: document.getElementById("hubModel"),
+    hubSensiPrompt: document.getElementById("hubSensiPrompt"), hubChatPrompt: document.getElementById("hubChatPrompt"),
+    hubResponse: document.getElementById("hubResponse"), hubGenerateSensi: document.getElementById("hubGenerateSensi"), hubSendChat: document.getElementById("hubSendChat"),
   };
 
   let activeState = null;
@@ -996,7 +1002,14 @@
     els.compareResultBox.appendChild(metaBox);
   }
 
+
+  const HUB_MODELS = {gemini:"gemini-4-hydrogen",groq:"llama-3.3-70b-versatile",openrouter:"openrouter/auto",mistral:"mistral-large-latest",cerebras:"llama-3.3-70b",huggingface:"meta-llama/Llama-3.3-70B-Instruct"};
+  function hubDevice(){return {brand:els.marcaSelect.value,model:els.modeloInput.value,chipset:els.processadorDetalheInput.value,processorCategory:els.processadorSelect.value,ramGb:Number(els.ramInput.value||0),refreshRateHz:Number(els.hzInput.value||0),systemDpi:Number(els.dpiInput.value||0),fireButtonSize:Number(els.fireButtonRange.value||0),profile:els.profileInput.value};}
+  async function hubRequest(task,prompt){const base=getAiApiBaseUrl();if(!base)throw new Error("Configure e salve o endereço da API na aba Gerador.");const response=await fetch(base+"/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:els.hubProvider.value,model:(els.hubModel.value||HUB_MODELS[els.hubProvider.value]||"").trim(),task,prompt,device:hubDevice()})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Falha ao consultar a IA.");return data;}
+  function setupAIHub(){els.hubProvider.addEventListener("change",()=>{els.hubModel.value=HUB_MODELS[els.hubProvider.value]||"";});document.querySelectorAll("[data-hub-mode]").forEach(b=>b.addEventListener("click",()=>{const chat=b.dataset.hubMode==="chat";document.querySelectorAll("[data-hub-mode]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("hubSensiMode").classList.toggle("hidden",chat);document.getElementById("hubChatMode").classList.toggle("hidden",!chat);}));els.hubGenerateSensi.addEventListener("click",async()=>{els.hubResponse.textContent="Gerando...";els.hubGenerateSensi.disabled=true;try{const r=await hubRequest("sensitivity",els.hubSensiPrompt.value.trim());els.hubResponse.textContent=r.text||JSON.stringify(r,null,2);}catch(e){els.hubResponse.textContent=e.message;}finally{els.hubGenerateSensi.disabled=false;}});els.hubSendChat.addEventListener("click",async()=>{const p=els.hubChatPrompt.value.trim();if(!p){els.hubResponse.textContent="Digite uma solicitação.";return;}els.hubResponse.textContent="A IA está respondendo...";els.hubSendChat.disabled=true;try{const r=await hubRequest("chat",p);els.hubResponse.textContent=r.text||JSON.stringify(r,null,2);}catch(e){els.hubResponse.textContent=e.message;}finally{els.hubSendChat.disabled=false;}});}
+
   function init() {
+    setupAIHub();
     els.tabBtns.forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
