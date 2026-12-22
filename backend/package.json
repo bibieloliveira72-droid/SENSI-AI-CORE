@@ -8,7 +8,8 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "check": "node --check server.js && node --input-type=module -e \"import('@google/genai').then(({ GoogleGenAI, Type }) => { if (!GoogleGenAI || !Type) process.exit(1); })\""
   },
   "dependencies": {
     "@google/genai": "^3.0.0",
