@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
 
     setContent {
       MyApplicationTheme {
-        SensiOfflineWebHost()
+        SensiOnlineWebHost()
       }
     }
   }
@@ -63,7 +63,7 @@ private class AndroidClipboardBridge(private val context: Context) {
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun SensiOfflineWebHost() {
+fun SensiOnlineWebHost() {
   var webViewRef by remember { mutableStateOf<WebView?>(null) }
   var canGoBack by remember { mutableStateOf(false) }
 
@@ -94,7 +94,7 @@ fun SensiOfflineWebHost() {
             javaScriptEnabled = true
             domStorageEnabled = true
             allowFileAccess = true
-            blockNetworkLoads = true
+            blockNetworkLoads = false
             cacheMode = WebSettings.LOAD_NO_CACHE
           }
 
