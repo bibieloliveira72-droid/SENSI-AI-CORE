@@ -55,25 +55,8 @@
     <main class="main-content">
       <!-- TAB 1: GERADOR + CALIBRAÇÃO -->
       <section id="tab-generator" class="tab-panel" role="tabpanel">
-      <section class="card ai-connect-card" aria-labelledby="aiConnectTitle">
-        <div class="ai-connect-heading">
-          <div>
-            <p class="ai-eyebrow">SENSI.AI CLOUD</p>
-            <h2 id="aiConnectTitle">Inteligência Artificial</h2>
-            <p>Geração online com Gemini. A chave fica protegida no servidor.</p>
-          </div>
-          <span class="ai-status-dot" aria-hidden="true"></span>
-        </div>
-        <label for="aiApiUrlInput">Endereço da API</label>
-        <input type="url" id="aiApiUrlInput" class="input-control" placeholder="https://seu-servidor.onrender.com" autocomplete="url" />
-        <div class="ai-connect-actions">
-          <button type="button" id="aiSaveEndpointBtn" class="btn-secondary">SALVAR ENDEREÇO</button>
-          <button type="button" id="aiTestConnectionBtn" class="btn-ghost-sm">TESTAR CONEXÃO</button>
-        </div>
-        <p id="aiConnectionStatus" class="ai-connection-status" role="status">Configure o servidor para ativar a geração com IA.</p>
-      </section>
-
-        <form id="sensiForm" class="card form-card" novalidate>
+      <form id="sensiForm" class="card form-card" novalidate>
+          <div class="generator-heading"><p class="ai-eyebrow">SENSI.AI · FREE FIRE</p><h2>GERADOR DE SENSIBILIDADE</h2><p>Monte sua configuração com base no hardware e no seu estilo de jogo.</p></div>
           <div class="section-head">
             <h2>Hardware &amp; Botão de Tiro</h2>
             <span class="badge">GEMINI CLOUD + MOTOR BASE</span>
@@ -187,7 +170,7 @@
               min="200"
               max="1600"
               step="1"
-              value="600"
+              value="300"
               inputmode="numeric"
               required
             />
@@ -394,7 +377,23 @@
         <article class="hub-tile"><strong>Monitor de hardware</strong><p>Dados disponíveis de CPU, RAM, bateria e tela.</p><small>Aguardando integração nativa</small></article>
         <article class="hub-tile"><strong>Restaurar padrões</strong><p>Reverter ajustes feitos pelo aplicativo.</p><small>Aguardando integração nativa</small></article></div>
         <p class="hub-notice">O ZIP Benimaru recebido contém documentação e imagens, não o módulo Kotlin executável.</p></div></section>
-      <section id="tab-ai-hub" class="tab-panel hidden" role="tabpanel"><div class="card">
+      <section id="tab-ai-hub" class="tab-panel hidden" role="tabpanel"><section class="card ai-connect-card" aria-labelledby="aiConnectTitle">
+        <div class="ai-connect-heading">
+          <div>
+            <p class="ai-eyebrow">SENSI.AI CLOUD</p>
+            <h2 id="aiConnectTitle">Inteligência Artificial</h2>
+            <p>Geração online com Gemini. A chave fica protegida no servidor.</p>
+          </div>
+          <span class="ai-status-dot" aria-hidden="true"></span>
+        </div>
+        <label for="aiApiUrlInput">Endereço da API</label>
+        <input type="url" id="aiApiUrlInput" class="input-control" placeholder="https://seu-servidor.onrender.com" autocomplete="url" />
+        <div class="ai-connect-actions">
+          <button type="button" id="aiSaveEndpointBtn" class="btn-secondary">SALVAR ENDEREÇO</button>
+          <button type="button" id="aiTestConnectionBtn" class="btn-ghost-sm">TESTAR CONEXÃO</button>
+        </div>
+        <p id="aiConnectionStatus" class="ai-connection-status" role="status">Configure o servidor para ativar a geração com IA.</p>
+      </section><div class="card">
         <div class="section-head"><h2>AI HUB · Central de IAs</h2><span class="badge">MULTIPROVEDOR</span></div>
         <p class="hub-muted">Gere sensibilidade ou use a IA para outras tarefas.</p>
         <div class="field"><label for="hubProvider">Provedor</label><select id="hubProvider" class="input-control">
