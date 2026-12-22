@@ -277,9 +277,9 @@
 
   function inferProcessorCategory(chipset) {
     const value = String(chipset || "").toLowerCase();
-    if (/snapdragon\\s*8|sm8[0-9]{2}|dimensity\\s*9[0-9]{3}|exynos\\s*22|tensor\\s*g[3-9]/i.test(value)) return "flagship";
-    if (/snapdragon\\s*7|sm7[0-9]{2}|dimensity\\s*8[0-9]{3}|exynos\\s*1[0-9]{3}/i.test(value)) return "intermediario_plus";
-    if (/helio\\s*g9[0-9]|mt6789|snapdragon\\s*6|sm6[0-9]{2}|dimensity\\s*6[0-9]{3}/i.test(value)) return "intermediario";
+    if (/snapdragon\s*8|sm8[0-9]{2}|dimensity\s*9[0-9]{3}|exynos\s*22|tensor\s*g[3-9]/i.test(value)) return "flagship";
+    if (/snapdragon\s*7|sm7[0-9]{2}|dimensity\s*8[0-9]{3}|exynos\s*1[0-9]{3}/i.test(value)) return "intermediario_plus";
+    if (/helio\s*g9[0-9]|mt6789|snapdragon\s*6|sm6[0-9]{2}|dimensity\s*6[0-9]{3}/i.test(value)) return "intermediario";
     if (value) return "entrada";
     return null;
   }
