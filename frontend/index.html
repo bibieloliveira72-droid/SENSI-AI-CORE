@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
   />
   <meta name="theme-color" content="#070709" />
-  <title>SENSI.AI — Motor de Sensibilidade Free Fire</title>
+  <title>SENSI.AI V3.7 — Build 579</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -26,13 +26,13 @@
         </div>
         <div>
           <h1 class="brand-title">SENSI<span>.AI</span></h1>
-          <p class="brand-sub">Gemini Cloud • Free Fire</p>
+          <p class="brand-sub">V3.7 • BUILD 579 • FREE FIRE</p>
         </div>
       </div>
 
       <div class="offline-pill" aria-label="Conexão com IA online">
         <span class="status-dot online" aria-hidden="true"></span>
-        <span>IA ONLINE</span>
+        <span>V3.7 · IA ONLINE</span>
       </div>
     </header>
 
@@ -46,10 +46,7 @@
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="compare">
         Comparar
       </button>
-
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="boost-general">Boost Geral</button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="boost-advanced">Boost Avançado</button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ai-hub">AI Hub</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ai-hub">Assistente IA</button>
     </nav>
 
     <main class="main-content">
@@ -248,6 +245,23 @@
             <p id="aiConnectionStatus" class="ai-connection-status" role="status">Cole aqui a URL pública do backend e salve para gerar.</p>
           </section>
 
+<section class="card ai-connect-card" aria-labelledby="aiConnectTitle">
+        <div class="ai-connect-heading">
+          <div>
+            <p class="ai-eyebrow">SENSI.AI CLOUD</p>
+            <h2 id="aiConnectTitle">Inteligência Artificial</h2>
+            <p>Geração online com Gemini. A chave fica protegida no servidor.</p>
+          </div>
+          <span class="ai-status-dot" aria-hidden="true"></span>
+        </div>
+        <label for="aiApiUrlInput">Endereço da API</label>
+        <input type="url" id="aiApiUrlInput" class="input-control" placeholder="https://seu-servidor.onrender.com" autocomplete="url" />
+        <div class="ai-connect-actions">
+          <button type="button" id="aiSaveEndpointBtn" class="btn-secondary">SALVAR ENDEREÇO</button>
+          <button type="button" id="aiTestConnectionBtn" class="btn-ghost-sm">TESTAR CONEXÃO</button>
+        </div>
+        <p id="aiConnectionStatus" class="ai-connection-status" role="status">Configure o servidor para ativar a geração com IA.</p>
+      </section>
           <div id="errorBox" class="alert-error hidden" role="alert"></div>
 
           <button type="submit" id="generateBtn" class="btn-primary">
@@ -379,39 +393,7 @@
         </div>
       </section>
 
-      <section id="tab-boost-general" class="tab-panel hidden" role="tabpanel"><div class="card">
-        <div class="section-head"><h2>BOOST · Otimização geral</h2><span class="badge">SISTEMA</span></div>
-        <p class="hub-muted">Central de manutenção e ajustes reversíveis.</p><div class="hub-grid">
-        <article class="hub-tile"><strong>Modo foco em jogos</strong><p>Organize notificações e distrações.</p><small>Integração nativa pendente</small></article>
-        <article class="hub-tile"><strong>Gerenciamento de memória</strong><p>Informações de memória e apps em segundo plano.</p><small>Integração nativa pendente</small></article>
-        <article class="hub-tile"><strong>Animações do sistema</strong><p>Ajustes reversíveis das escalas de animação.</p><small>Integração nativa pendente</small></article>
-        <article class="hub-tile"><strong>Manutenção</strong><p>Atalhos seguros para manutenção do dispositivo.</p><small>Integração nativa pendente</small></article></div>
-        <p class="hub-notice">Os controles serão ativados quando a integração Android estiver pronta.</p></div></section>
-      <section id="tab-boost-advanced" class="tab-panel hidden" role="tabpanel"><div class="card">
-        <div class="section-head"><h2>BOOST · Otimização avançada</h2><span class="badge">SHIZUKU</span></div>
-        <p class="hub-muted">Área separada para os módulos avançados do Benimaru.</p><div class="hub-grid">
-        <article class="hub-tile"><strong>Taxa de atualização</strong><p>Modos de tela suportados.</p><small>Aguardando integração nativa</small></article>
-        <article class="hub-tile"><strong>Resolução e densidade</strong><p>Ajustes validados e reversíveis.</p><small>Aguardando integração nativa</small></article>
-        <article class="hub-tile"><strong>Monitor de hardware</strong><p>Dados disponíveis de CPU, RAM, bateria e tela.</p><small>Aguardando integração nativa</small></article>
-        <article class="hub-tile"><strong>Restaurar padrões</strong><p>Reverter ajustes feitos pelo aplicativo.</p><small>Aguardando integração nativa</small></article></div>
-        <p class="hub-notice">O ZIP Benimaru recebido contém documentação e imagens, não o módulo Kotlin executável.</p></div></section>
-      <section id="tab-ai-hub" class="tab-panel hidden" role="tabpanel"><section class="card ai-connect-card" aria-labelledby="aiConnectTitle">
-        <div class="ai-connect-heading">
-          <div>
-            <p class="ai-eyebrow">SENSI.AI CLOUD</p>
-            <h2 id="aiConnectTitle">Inteligência Artificial</h2>
-            <p>Geração online com Gemini. A chave fica protegida no servidor.</p>
-          </div>
-          <span class="ai-status-dot" aria-hidden="true"></span>
-        </div>
-        <label for="aiApiUrlInput">Endereço da API</label>
-        <input type="url" id="aiApiUrlInput" class="input-control" placeholder="https://seu-servidor.onrender.com" autocomplete="url" />
-        <div class="ai-connect-actions">
-          <button type="button" id="aiSaveEndpointBtn" class="btn-secondary">SALVAR ENDEREÇO</button>
-          <button type="button" id="aiTestConnectionBtn" class="btn-ghost-sm">TESTAR CONEXÃO</button>
-        </div>
-        <p id="aiConnectionStatus" class="ai-connection-status" role="status">Configure o servidor para ativar a geração com IA.</p>
-      </section><div class="card">
+      <section id="tab-ai-hub" class="tab-panel hidden" role="tabpanel"><div class="card">
         <div class="section-head"><h2>AI HUB · Central de IAs</h2><span class="badge">MULTIPROVEDOR</span></div>
         <p class="hub-muted">Gere sensibilidade ou use a IA para outras tarefas.</p>
         <div class="field"><label for="hubProvider">Provedor</label><select id="hubProvider" class="input-control">
