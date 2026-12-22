@@ -106,6 +106,53 @@ app.post("/api/sensi", generationLimiter, async (req, res) => {
   }
 });
 
+
+const aiHubLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false });
+const AI_PROVIDERS = {
+  groq: { env: "GROQ_API_KEY", url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile" },
+  openrouter: { env: "OPENROUTER_API_KEY", url: "https://openrouter.ai/api/v1/chat/completions", model: "openrouter/auto" },
+  mistral: { env: "MISTRAL_API_KEY", url: "https://api.mistral.ai/v1/chat/completions", model: "mistral-large-latest" },
+  cerebras: { env: "CEREBRAS_API_KEY", url: "https://api.cerebras.ai/v1/chat/completions", model: "llama-3.3-70b" },
+  huggingface: { env: "HF_TOKEN", url: "https://router.huggingface.co/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct" }
+};
+app.post("/api/ai", aiHubLimiter, async (req, res) => {
+  const { provider, model, task, prompt, device } = req.body || {};
+  if (!["sensitivity", "chat"].includes(task) || typeof prompt !== "string" || prompt.length > 6000 || !device || typeof device !== "object") {
+    return res.status(400).json({ error: "Solicitação inválida." });
+  }
+  const system = task === "sensitivity"
+    ? "Você é o gerador SENSI.AI. Sugira uma configuração inicial Free Fire conservadora, com valores de 0 a 200 para General, Red Dot, 2x, 4x, AWM e Olhadinha. Não prometa headshots ou vantagem garantida. Responda em português."
+    : "Você é o assistente geral do SENSI.AI. Ajude com perguntas, programação, explicações, planejamento e escrita. Responda em português quando apropriado.";
+  const userContent = task === "sensitivity"
+    ? "Dados do aparelho: " + JSON.stringify(device) + "\nPreferências: " + prompt
+    : prompt;
+  try {
+    if (provider === "gemini") {
+      if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: "GEMINI_API_KEY não configurada no servidor." });
+      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+      const result = await ai.models.generateContent({ model: model || MODEL, contents: system + "\n\n" + userContent, config: { thinkingConfig: { thinkingLevel: THINKING_LEVEL } } });
+      return res.json({ text: result.text || "", provider, model: model || MODEL });
+    }
+    const config = AI_PROVIDERS[provider];
+    if (!config) return res.status(400).json({ error: "Provedor não suportado." });
+    const key = process.env[config.env];
+    if (!key) return res.status(503).json({ error: config.env + " não configurada no servidor." });
+    const upstream = await fetch(config.url, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: model || config.model, messages: [{ role: "system", content: system }, { role: "user", content: userContent }], temperature: 0.6 })
+    });
+    const payload = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) return res.status(502).json({ error: payload.error?.message || "O provedor recusou a solicitação." });
+    const answer = payload.choices?.[0]?.message?.content || "";
+    if (!answer) return res.status(502).json({ error: "O provedor retornou uma resposta vazia ou em formato não suportado." });
+    return res.json({ text: answer, provider, model: model || config.model });
+  } catch (error) {
+    console.error("AI Hub request failed:", error?.message || error);
+    return res.status(502).json({ error: "Falha ao consultar o provedor de IA." });
+  }
+});
+
 app.use(express.static(frontendPath));
 app.get(/.*/, (_req, res) => res.sendFile(path.join(frontendPath, "index.html")));
 
