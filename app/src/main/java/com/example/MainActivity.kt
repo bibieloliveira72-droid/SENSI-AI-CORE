@@ -1,12 +1,15 @@
 package com.example
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
+import android.os.Build
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -34,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.ui.theme.MyApplicationTheme
+import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,6 +62,30 @@ private class AndroidClipboardBridge(private val context: Context) {
   fun copyText(text: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
     clipboard?.setPrimaryClip(ClipData.newPlainText("SENSI.AI", text))
+  }
+}
+
+private class AndroidDeviceInfoBridge(private val context: Context) {
+  @JavascriptInterface
+  fun getDeviceInfo(): String {
+    val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+    val memoryInfo = ActivityManager.MemoryInfo()
+    activityManager?.getMemoryInfo(memoryInfo)
+    val totalRamGb = if (memoryInfo.totalMem > 0L) memoryInfo.totalMem.toDouble() / (1024.0 * 1024.0 * 1024.0) else 0.0
+    val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+    val display = windowManager?.defaultDisplay
+    val refreshRate = display?.supportedModes?.maxOfOrNull { it.refreshRate.toDouble() } ?: display?.refreshRate?.toDouble() ?: 60.0
+    val chipset = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Build.SOC_MODEL else Build.HARDWARE
+    return JSONObject()
+      .put("manufacturer", Build.MANUFACTURER.orEmpty())
+      .put("model", Build.MODEL.orEmpty())
+      .put("device", Build.DEVICE.orEmpty())
+      .put("chipset", chipset.orEmpty())
+      .put("ramGb", totalRamGb)
+      .put("refreshRateHz", refreshRate)
+      .put("densityDpi", context.resources.displayMetrics.densityDpi)
+      .put("androidVersion", Build.VERSION.RELEASE.orEmpty())
+      .toString()
   }
 }
 
@@ -99,6 +127,7 @@ fun SensiOnlineWebHost() {
           }
 
           addJavascriptInterface(AndroidClipboardBridge(context.applicationContext), "AndroidBridge")
+          addJavascriptInterface(AndroidDeviceInfoBridge(context.applicationContext), "AndroidDeviceBridge")
 
           webChromeClient = WebChromeClient()
           webViewClient =
